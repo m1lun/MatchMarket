@@ -108,11 +108,12 @@ describe('Mocked: POST /api/auth/google', () => {
   // Expected behavior: the user is saved with empty names and no photo
   // Expected output: firstName and lastName '', and new tokens
   test('Google Account Without Names Or Photo', async () => {
-    googleAccepts(anonymousPayload());
+    const google = googleAccepts(anonymousPayload());
 
     const response = await postAuth(app, 'google', { idToken: ID_TOKEN });
 
     expect(response.status).toBe(200);
+    expect(google).toHaveBeenCalledTimes(1);
     expect(response.body).toMatchObject({ firstName: '', lastName: '', email: GOOGLE_USER.email });
     expect(await mongo.store.users.findById(GOOGLE_USER.id)).toMatchObject({ firstName: '', lastName: '', pictureUrl: null });
   });
@@ -146,12 +147,13 @@ describe('Mocked: POST /api/auth/google', () => {
   // Expected behavior: the error is handled and no tokens are returned
   // Expected output: { error: 'Internal Server Error' }
   test('sessions.insert Throws: 500', async () => {
-    googleAccepts(googlePayload());
+    const google = googleAccepts(googlePayload());
     const spy = rejecting(mongo.store.sessions, 'insert');
 
     const response = await postAuth(app, 'google', { idToken: ID_TOKEN });
 
     expectServerError(response, spy);
+    expect(google).toHaveBeenCalledTimes(1);
   });
 
   // Mocked behavior: Google accepts the token, and users.upsertFromSignIn rejects
@@ -161,12 +163,13 @@ describe('Mocked: POST /api/auth/google', () => {
   // succeeds and the refresh token is stored; the user is saved again at the next refresh
   // Expected output: new tokens; GET /api/users/me is 404 until then
   test('users.upsertFromSignIn Throws: Sign-In Still Succeeds', async () => {
-    googleAccepts(googlePayload());
+    const google = googleAccepts(googlePayload());
     const spy = rejecting(mongo.store.users, 'upsertFromSignIn');
 
     const response = await postAuth(app, 'google', { idToken: ID_TOKEN });
 
     expect(response.status).toBe(200);
+    expect(google).toHaveBeenCalledTimes(1);
     expect(spy).toHaveBeenCalledTimes(1);
     expect(await sessionRows(mongo.db)).toHaveLength(1);
     expect((await getMe(app, (response.body as { sessionToken: string }).sessionToken)).status).toBe(404);
