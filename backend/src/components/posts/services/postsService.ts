@@ -55,21 +55,6 @@ function textValue(field: PostField): string | null {
   return field.type === 'text' && typeof field.value === 'string' && field.value.trim() !== '' ? field.value : null;
 }
 
-// Saves the post's new option values and custom fields, one at a time since they share its transaction.
-async function rememberNewValues(tx: PostWrites, ownerId: string, category: string, fields: PostField[]): Promise<void> {
-  await tx.options.ensure(newOption('category', category, ownerId));
-  for (const field of fields) {
-    const key = normaliseKey(field.key);
-    const value = textValue(field);
-    if (field.kind === 'custom' && isOneOf(FIELD_TYPES, field.type)) {
-      await tx.customFields.upsert({ ownerId, key, label: field.label.trim(), type: field.type });
-    }
-    if (value !== null && (field.kind === 'custom' || OPTION_FIELDS.includes(key))) {
-      await tx.options.ensure(newOption(key, value, ownerId));
-    }
-  }
-}
-
 export class PostsService {
   constructor(private readonly store: PostsStore) {}
 
@@ -85,7 +70,7 @@ export class PostsService {
         createdAt: now,
         updatedAt: now,
       } as unknown as Omit<PostOf<K>, 'id'>);
-      await rememberNewValues(tx, ownerId, parsed.category, parsed.fields);
+      await this.rememberNewValues(tx, ownerId, parsed.category, parsed.fields);
       return created;
     });
   }
@@ -123,7 +108,7 @@ export class PostsService {
         status,
         updatedAt: new Date(),
       } as PostOf<K>);
-      await rememberNewValues(tx, post.ownerId, parsed.category, parsed.fields);
+      await this.rememberNewValues(tx, post.ownerId, parsed.category, parsed.fields);
       return updated;
     });
   }
@@ -217,6 +202,23 @@ export class PostsService {
       throw new NotFoundError('Photo not found');
     }
     return photo;
+  }
+
+  // After a post is saved, remembers the new values it used so they are offered next time:
+  // its category, any brand or colour, the text values of custom fields, and the custom
+  // fields themselves. Values that are already saved are left as they are.
+  private async rememberNewValues(tx: PostWrites, ownerId: string, category: string, fields: PostField[]): Promise<void> {
+    await tx.options.ensure(newOption('category', category, ownerId));
+    for (const field of fields) {
+      const key = normaliseKey(field.key);
+      const value = textValue(field);
+      if (field.kind === 'custom' && isOneOf(FIELD_TYPES, field.type)) {
+        await tx.customFields.upsert({ ownerId, key, label: field.label.trim(), type: field.type });
+      }
+      if (value !== null && (field.kind === 'custom' || OPTION_FIELDS.includes(key))) {
+        await tx.options.ensure(newOption(key, value, ownerId));
+      }
+    }
   }
 
   private rules(kind: PostKind): PostType {

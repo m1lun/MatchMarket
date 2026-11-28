@@ -41,7 +41,7 @@ export class MongoPostCollection<T extends PostDoc & { name: string; category: s
     if (!ObjectId.isValid(id)) {
       return null;
     }
-    const found = await this.collection.findOne({ _id: new ObjectId(id) }, this.tx);
+    const found = await this.collection.findOne({ _id: new ObjectId(id) });
     return found === null ? null : toPostDoc<T>(found as Stored<T>);
   }
 
