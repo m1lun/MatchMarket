@@ -64,6 +64,7 @@
 | 2026-11-27 | 4.1 | Feeds leave out other testers' test posts, and no conversation can be started about one, so the test routes can be on for the VM. |
 | 2026-11-28 | 4.1 | `POST /api/auth/google` refuses a Google account with no email (401), instead of saving a user with an empty email. |
 | 2026-11-28 | 4.1 | Matching's `satisfies` no longer checks the category itself, since the feed only passes candidates in the post's category. |
+| 2026-11-28 | 4.6 | Following TA feedback, saving a post with its category, field values and custom fields, and saving a message with the conversation's last message, each run in one MongoDB transaction, so a failure saves nothing; the Create Post and Send Message sequence diagrams show it. |
 
 ---
 
@@ -636,23 +637,23 @@ sequenceDiagram
             alt 5a. a value is invalid
                 P--)FE: 400 {error, details: String[]}
             else every value is valid
-                P->>DB: Post insert(post)
-                activate DB
-                DB--)P: Post
-                deactivate DB
-                par the post's category, brand, colour and custom text values
-                    loop each value
-                        P->>DB: Option ensure(option)
-                        activate DB
-                        DB--)P: Option
-                        deactivate DB
-                    end
-                and the post's custom fields
-                    loop each custom field
-                        P->>DB: CustomField upsert(field)
-                        activate DB
-                        DB--)P: CustomField
-                        deactivate DB
+                critical one MongoDB transaction
+                    P->>DB: Post insert(post)
+                    activate DB
+                    DB--)P: Post
+                    deactivate DB
+                    loop the post's category, brand, colour and custom text values, and its custom fields, one at a time
+                        alt a value
+                            P->>DB: Option ensure(option)
+                            activate DB
+                            DB--)P: Option
+                            deactivate DB
+                        else a custom field
+                            P->>DB: CustomField upsert(field)
+                            activate DB
+                            DB--)P: CustomField
+                            deactivate DB
+                        end
                     end
                 end
                 P--)FE: 201 Post
@@ -988,14 +989,16 @@ sequenceDiagram
             activate DB
             DB--)MS: Conversation
             deactivate DB
-            MS->>DB: Message insert(message)
-            activate DB
-            DB--)MS: Message
-            deactivate DB
-            MS->>DB: void recordMessage(id, lastMessage)
-            activate DB
-            DB--)MS: ok
-            deactivate DB
+            critical one MongoDB transaction
+                MS->>DB: Message insert(message)
+                activate DB
+                DB--)MS: Message
+                deactivate DB
+                MS->>DB: void recordMessage(id, lastMessage)
+                activate DB
+                DB--)MS: ok
+                deactivate DB
+            end
             MS->>MS: void publish(userIds=[otherUserId], type="message.created", data=message)
             alt 7. the other user's app is connected
                 MS-)O: event: message.created, data: Message

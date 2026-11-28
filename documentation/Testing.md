@@ -37,6 +37,7 @@
 | 2026-11-27 | 2, 4 | The end-to-end tests can also run against the VM, where the test routes are on; test data is only visible to its tester. |
 | 2026-11-28 | 2 | Back-end tests added for a browse feed filtered by a maximum price alone, a Google account with no email, a photo stream that fails partway, and the test-route isolation rules; unreachable code was removed. Coverage is now measured on the TypeScript source, and the reasons table lists only the start-up code no API reaches (`index.ts`, `env.ts`, `mongoHelpers.ts`). |
 | 2026-11-28 | 4 | The deploy now turns the test routes on for the VM by default, so the end-to-end tests run there without setting a repository variable. |
+| 2026-11-28 | 2 | Following TA feedback: saving a post or a message is now one transaction, so the mocked tests that expected a half-saved post or message after a 500 now expect nothing saved; the category tests read the saved post back; tests added for a description over 2,000 characters and more than 16 fields; the mocked feed tests check the routing service was called. |
 
 ---
 
@@ -48,11 +49,11 @@
 
 | **Interface** | **Describe Group Location, No Mocks** | **Describe Group Location, With Mocks** | **Mocked Components** |
 | ------------- | ------------------------------------- | --------------------------------------- | --------------------- |
-| **GET /api/deals** | [`tests/no-mock/getDeals.test.ts#L95`](https://github.com/m1lun/MatchMarket/blob/861063cb596f4dfd08b653c0fce37996279fc18d/backend/tests/no-mock/getDeals.test.ts#L95) | [`tests/mock/getDeals.test.ts#L45`](https://github.com/m1lun/MatchMarket/blob/861063cb596f4dfd08b653c0fce37996279fc18d/backend/tests/mock/getDeals.test.ts#L45) | Deals DB, Ratings DB, Reputations DB, Users DB, Listings DB, Requests DB |
-| **POST /api/deals/:id/ratings** | [`tests/no-mock/ratings.test.ts#L260`](https://github.com/m1lun/MatchMarket/blob/861063cb596f4dfd08b653c0fce37996279fc18d/backend/tests/no-mock/ratings.test.ts#L260) | [`tests/mock/ratings.test.ts#L81`](https://github.com/m1lun/MatchMarket/blob/861063cb596f4dfd08b653c0fce37996279fc18d/backend/tests/mock/ratings.test.ts#L81) | Deals DB, Ratings DB, Reputations DB |
-| **PUT /api/deals/:id/ratings** | [`tests/no-mock/ratings.test.ts#L348`](https://github.com/m1lun/MatchMarket/blob/861063cb596f4dfd08b653c0fce37996279fc18d/backend/tests/no-mock/ratings.test.ts#L348) | [`tests/mock/ratings.test.ts#L116`](https://github.com/m1lun/MatchMarket/blob/861063cb596f4dfd08b653c0fce37996279fc18d/backend/tests/mock/ratings.test.ts#L116) | Deals DB, Ratings DB, Reputations DB |
-| **GET /api/feed/listings/:id** | [`tests/no-mock/dealPost.test.ts#L97`](https://github.com/m1lun/MatchMarket/blob/861063cb596f4dfd08b653c0fce37996279fc18d/backend/tests/no-mock/dealPost.test.ts#L97) | [`tests/mock/dealPost.test.ts#L34`](https://github.com/m1lun/MatchMarket/blob/861063cb596f4dfd08b653c0fce37996279fc18d/backend/tests/mock/dealPost.test.ts#L34) | Listings DB |
-| **GET /api/feed/requests/:id** | [`tests/no-mock/dealPost.test.ts#L102`](https://github.com/m1lun/MatchMarket/blob/861063cb596f4dfd08b653c0fce37996279fc18d/backend/tests/no-mock/dealPost.test.ts#L102) | [`tests/mock/dealPost.test.ts#L54`](https://github.com/m1lun/MatchMarket/blob/861063cb596f4dfd08b653c0fce37996279fc18d/backend/tests/mock/dealPost.test.ts#L54) | Requests DB |
+| **GET /api/deals** | [`tests/no-mock/getDeals.test.ts#L95`](https://github.com/m1lun/MatchMarket/blob/43f238ce35b4c5f4136d8f13f8b7421fa6ed5167/backend/tests/no-mock/getDeals.test.ts#L95) | [`tests/mock/getDeals.test.ts#L45`](https://github.com/m1lun/MatchMarket/blob/43f238ce35b4c5f4136d8f13f8b7421fa6ed5167/backend/tests/mock/getDeals.test.ts#L45) | Deals DB, Ratings DB, Reputations DB, Users DB, Listings DB, Requests DB |
+| **POST /api/deals/:id/ratings** | [`tests/no-mock/ratings.test.ts#L260`](https://github.com/m1lun/MatchMarket/blob/43f238ce35b4c5f4136d8f13f8b7421fa6ed5167/backend/tests/no-mock/ratings.test.ts#L260) | [`tests/mock/ratings.test.ts#L81`](https://github.com/m1lun/MatchMarket/blob/43f238ce35b4c5f4136d8f13f8b7421fa6ed5167/backend/tests/mock/ratings.test.ts#L81) | Deals DB, Ratings DB, Reputations DB |
+| **PUT /api/deals/:id/ratings** | [`tests/no-mock/ratings.test.ts#L348`](https://github.com/m1lun/MatchMarket/blob/43f238ce35b4c5f4136d8f13f8b7421fa6ed5167/backend/tests/no-mock/ratings.test.ts#L348) | [`tests/mock/ratings.test.ts#L116`](https://github.com/m1lun/MatchMarket/blob/43f238ce35b4c5f4136d8f13f8b7421fa6ed5167/backend/tests/mock/ratings.test.ts#L116) | Deals DB, Ratings DB, Reputations DB |
+| **GET /api/feed/listings/:id** | [`tests/no-mock/dealPost.test.ts#L97`](https://github.com/m1lun/MatchMarket/blob/43f238ce35b4c5f4136d8f13f8b7421fa6ed5167/backend/tests/no-mock/dealPost.test.ts#L97) | [`tests/mock/dealPost.test.ts#L34`](https://github.com/m1lun/MatchMarket/blob/43f238ce35b4c5f4136d8f13f8b7421fa6ed5167/backend/tests/mock/dealPost.test.ts#L34) | Listings DB |
+| **GET /api/feed/requests/:id** | [`tests/no-mock/dealPost.test.ts#L102`](https://github.com/m1lun/MatchMarket/blob/43f238ce35b4c5f4136d8f13f8b7421fa6ed5167/backend/tests/no-mock/dealPost.test.ts#L102) | [`tests/mock/dealPost.test.ts#L54`](https://github.com/m1lun/MatchMarket/blob/43f238ce35b4c5f4136d8f13f8b7421fa6ed5167/backend/tests/mock/dealPost.test.ts#L54) | Requests DB |
 | **POST /api/conversations** | [`tests/no-mock/conversations.test.ts#L53`](../backend/tests/no-mock/conversations.test.ts#L53), test posts in [`tests/no-mock/e2eIsolation.test.ts#L112`](../backend/tests/no-mock/e2eIsolation.test.ts#L112) | [`tests/mock/conversations.test.ts#L40`](../backend/tests/mock/conversations.test.ts#L40) | Listings DB, Requests DB, Conversations DB |
 | **GET /api/conversations** | [`tests/no-mock/conversations.test.ts#L247`](../backend/tests/no-mock/conversations.test.ts#L247) | [`tests/mock/conversations.test.ts#L65`](../backend/tests/mock/conversations.test.ts#L65) | Conversations DB, Users DB, Listings DB |
 | **GET /api/conversations/:id/messages** | [`tests/no-mock/conversations.test.ts#L353`](../backend/tests/no-mock/conversations.test.ts#L353) | [`tests/mock/conversations.test.ts#L86`](../backend/tests/mock/conversations.test.ts#L86) | Conversations DB, Messages DB |
@@ -65,21 +66,21 @@
 | **PATCH /api/users/me** | [`tests/no-mock/users.test.ts#L128`](../backend/tests/no-mock/users.test.ts#L128) | [`tests/mock/users.test.ts#L57`](../backend/tests/mock/users.test.ts#L57) | Users DB |
 | **GET /api/users/:id/reputation** | [`tests/no-mock/reputation.test.ts#L34`](../backend/tests/no-mock/reputation.test.ts#L34) | [`tests/mock/reputation.test.ts#L32`](../backend/tests/mock/reputation.test.ts#L32) | Reputations DB |
 | **GET /api/feed** | [`tests/no-mock/feed.test.ts#L95`](../backend/tests/no-mock/feed.test.ts#L95), ranking in [`tests/no-mock/feedRanking.test.ts#L80`](../backend/tests/no-mock/feedRanking.test.ts#L80), test posts in [`tests/no-mock/e2eIsolation.test.ts#L96`](../backend/tests/no-mock/e2eIsolation.test.ts#L96) | [`tests/mock/feed.test.ts#L57`](../backend/tests/mock/feed.test.ts#L57) | OpenRouteService, Listings DB, Requests DB |
-| **GET /api/feed/listings** | [`tests/no-mock/feed.test.ts#L514`](../backend/tests/no-mock/feed.test.ts#L514), test posts in [`tests/no-mock/e2eIsolation.test.ts#L55`](../backend/tests/no-mock/e2eIsolation.test.ts#L55) | [`tests/mock/feed.test.ts#L231`](../backend/tests/mock/feed.test.ts#L231) | Listings DB |
-| **GET /api/feed/requests** | [`tests/no-mock/feed.test.ts#L551`](../backend/tests/no-mock/feed.test.ts#L551) | [`tests/mock/feed.test.ts#L248`](../backend/tests/mock/feed.test.ts#L248) | Requests DB |
+| **GET /api/feed/listings** | [`tests/no-mock/feed.test.ts#L514`](../backend/tests/no-mock/feed.test.ts#L514), test posts in [`tests/no-mock/e2eIsolation.test.ts#L55`](../backend/tests/no-mock/e2eIsolation.test.ts#L55) | [`tests/mock/feed.test.ts#L234`](../backend/tests/mock/feed.test.ts#L234) | Listings DB |
+| **GET /api/feed/requests** | [`tests/no-mock/feed.test.ts#L551`](../backend/tests/no-mock/feed.test.ts#L551) | [`tests/mock/feed.test.ts#L251`](../backend/tests/mock/feed.test.ts#L251) | Requests DB |
 | **POST /api/auth/google** | [`tests/no-mock/auth.test.ts#L92`](../backend/tests/no-mock/auth.test.ts#L92) | [`tests/mock/auth.test.ts#L76`](../backend/tests/mock/auth.test.ts#L76) | Google ID token check (`OAuth2Client.verifyIdToken`), Sessions DB, Users DB |
 | **POST /api/auth/refresh** | [`tests/no-mock/auth.test.ts#L111`](../backend/tests/no-mock/auth.test.ts#L111) | [`tests/mock/auth.test.ts#L190`](../backend/tests/mock/auth.test.ts#L190) | Sessions DB |
 | **POST /api/auth/logout** | [`tests/no-mock/auth.test.ts#L209`](../backend/tests/no-mock/auth.test.ts#L209) | [`tests/mock/auth.test.ts#L224`](../backend/tests/mock/auth.test.ts#L224) | Sessions DB |
-| **POST /api/listings** | [`tests/no-mock/posts.test.ts#L581`](../backend/tests/no-mock/posts.test.ts#L581) | [`tests/mock/posts.test.ts#L216`](../backend/tests/mock/posts.test.ts#L216) | Listings DB, Options DB, Custom fields DB |
-| **POST /api/requests** | [`tests/no-mock/posts.test.ts#L586`](../backend/tests/no-mock/posts.test.ts#L586) | [`tests/mock/posts.test.ts#L221`](../backend/tests/mock/posts.test.ts#L221) | Requests DB, Options DB, Custom fields DB |
-| **GET /api/listings** | [`tests/no-mock/posts.test.ts#L591`](../backend/tests/no-mock/posts.test.ts#L591) | [`tests/mock/posts.test.ts#L226`](../backend/tests/mock/posts.test.ts#L226) | Listings DB |
-| **GET /api/requests** | [`tests/no-mock/posts.test.ts#L596`](../backend/tests/no-mock/posts.test.ts#L596) | [`tests/mock/posts.test.ts#L231`](../backend/tests/mock/posts.test.ts#L231) | Requests DB |
-| **GET /api/listings/:id** | [`tests/no-mock/posts.test.ts#L601`](../backend/tests/no-mock/posts.test.ts#L601) | [`tests/mock/posts.test.ts#L236`](../backend/tests/mock/posts.test.ts#L236) | Listings DB |
-| **GET /api/requests/:id** | [`tests/no-mock/posts.test.ts#L606`](../backend/tests/no-mock/posts.test.ts#L606) | [`tests/mock/posts.test.ts#L241`](../backend/tests/mock/posts.test.ts#L241) | Requests DB |
-| **PATCH /api/listings/:id** | [`tests/no-mock/posts.test.ts#L611`](../backend/tests/no-mock/posts.test.ts#L611) | [`tests/mock/posts.test.ts#L246`](../backend/tests/mock/posts.test.ts#L246) | Listings DB, Options DB |
-| **PATCH /api/requests/:id** | [`tests/no-mock/posts.test.ts#L616`](../backend/tests/no-mock/posts.test.ts#L616) | [`tests/mock/posts.test.ts#L251`](../backend/tests/mock/posts.test.ts#L251) | Requests DB, Options DB |
-| **DELETE /api/listings/:id** | [`tests/no-mock/posts.test.ts#L621`](../backend/tests/no-mock/posts.test.ts#L621) | [`tests/mock/posts.test.ts#L256`](../backend/tests/mock/posts.test.ts#L256) | Listings DB |
-| **DELETE /api/requests/:id** | [`tests/no-mock/posts.test.ts#L626`](../backend/tests/no-mock/posts.test.ts#L626) | [`tests/mock/posts.test.ts#L261`](../backend/tests/mock/posts.test.ts#L261) | Requests DB |
+| **POST /api/listings** | [`tests/no-mock/posts.test.ts#L596`](../backend/tests/no-mock/posts.test.ts#L596) | [`tests/mock/posts.test.ts#L220`](../backend/tests/mock/posts.test.ts#L220) | Listings DB, Options DB, Custom fields DB |
+| **POST /api/requests** | [`tests/no-mock/posts.test.ts#L601`](../backend/tests/no-mock/posts.test.ts#L601) | [`tests/mock/posts.test.ts#L225`](../backend/tests/mock/posts.test.ts#L225) | Requests DB, Options DB, Custom fields DB |
+| **GET /api/listings** | [`tests/no-mock/posts.test.ts#L606`](../backend/tests/no-mock/posts.test.ts#L606) | [`tests/mock/posts.test.ts#L230`](../backend/tests/mock/posts.test.ts#L230) | Listings DB |
+| **GET /api/requests** | [`tests/no-mock/posts.test.ts#L611`](../backend/tests/no-mock/posts.test.ts#L611) | [`tests/mock/posts.test.ts#L235`](../backend/tests/mock/posts.test.ts#L235) | Requests DB |
+| **GET /api/listings/:id** | [`tests/no-mock/posts.test.ts#L616`](../backend/tests/no-mock/posts.test.ts#L616) | [`tests/mock/posts.test.ts#L240`](../backend/tests/mock/posts.test.ts#L240) | Listings DB |
+| **GET /api/requests/:id** | [`tests/no-mock/posts.test.ts#L621`](../backend/tests/no-mock/posts.test.ts#L621) | [`tests/mock/posts.test.ts#L245`](../backend/tests/mock/posts.test.ts#L245) | Requests DB |
+| **PATCH /api/listings/:id** | [`tests/no-mock/posts.test.ts#L626`](../backend/tests/no-mock/posts.test.ts#L626) | [`tests/mock/posts.test.ts#L250`](../backend/tests/mock/posts.test.ts#L250) | Listings DB, Options DB |
+| **PATCH /api/requests/:id** | [`tests/no-mock/posts.test.ts#L631`](../backend/tests/no-mock/posts.test.ts#L631) | [`tests/mock/posts.test.ts#L255`](../backend/tests/mock/posts.test.ts#L255) | Requests DB, Options DB |
+| **DELETE /api/listings/:id** | [`tests/no-mock/posts.test.ts#L636`](../backend/tests/no-mock/posts.test.ts#L636) | [`tests/mock/posts.test.ts#L260`](../backend/tests/mock/posts.test.ts#L260) | Listings DB |
+| **DELETE /api/requests/:id** | [`tests/no-mock/posts.test.ts#L641`](../backend/tests/no-mock/posts.test.ts#L641) | [`tests/mock/posts.test.ts#L265`](../backend/tests/mock/posts.test.ts#L265) | Requests DB |
 | **POST /api/photos** | [`tests/no-mock/photos.test.ts#L76`](../backend/tests/no-mock/photos.test.ts#L76) | [`tests/mock/photos.test.ts#L41`](../backend/tests/mock/photos.test.ts#L41) | Photos (GridFS) |
 | **GET /api/photos/:id** | [`tests/no-mock/photos.test.ts#L168`](../backend/tests/no-mock/photos.test.ts#L168) | [`tests/mock/photos.test.ts#L64`](../backend/tests/mock/photos.test.ts#L64) | Photos (GridFS) |
 | **GET /api/options** | [`tests/no-mock/options.test.ts#L54`](../backend/tests/no-mock/options.test.ts#L54) | [`tests/mock/options.test.ts#L40`](../backend/tests/mock/options.test.ts#L40) | Options DB |
@@ -108,7 +109,7 @@ The mocked tests use `jest.spyOn` to make one dependency fail at a time: a store
 
 #### 2.1.2. Commit Hash Where Tests Run
 
-`861063cb596f4dfd08b653c0fce37996279fc18d`
+`43f238ce35b4c5f4136d8f13f8b7421fa6ed5167`
 
 #### 2.1.3. Explanation on How to Run the Tests
 
@@ -118,7 +119,7 @@ The mocked tests use `jest.spyOn` to make one dependency fail at a time: a store
      ```
      git clone https://github.com/m1lun/MatchMarket.git
      cd MatchMarket
-     git checkout 861063cb596f4dfd08b653c0fce37996279fc18d
+     git checkout 43f238ce35b4c5f4136d8f13f8b7421fa6ed5167
      ```
 
 2. **Install the Tools**:
@@ -152,7 +153,7 @@ The script starts a throwaway MongoDB on port 27018 and runs the tests three tim
 
 ### 2.3. Jest Coverage Report Screenshots With Mocks
 
-These are the Jest reports for every back-end file at the commit above: 776 tests in total, 118 with mocks and 658 without. Each image shows Jest's coverage report from the script.
+These are the Jest reports for every back-end file at the commit above: 780 tests in total, 118 with mocks and 662 without. Each image shows Jest's coverage report from the script.
 
 ![Coverage with mocks](images/deals_coverage_mock.png)
 
@@ -166,7 +167,7 @@ These are the Jest reports for every back-end file at the commit above: 776 test
 
 **Reasons for coverage below 100%:**
 
-Combined, the tests reach 98.31% of statements, 98.37% of branches, 98.38% of functions and 98.26% of lines; every file not listed below is at 100%. The 30 uncovered statements are start-up code, which runs once before the server accepts requests. The interface tests call the app through Supertest without starting a server, so they cannot reach it. Every deployment runs it, so it is not unreachable code.
+Combined, the tests reach 98.32% of statements, 98.37% of branches, 98.39% of functions and 98.27% of lines; every file not listed below is at 100%. The 30 uncovered statements are start-up code, which runs once before the server accepts requests. The interface tests call the app through Supertest without starting a server, so they cannot reach it. Every deployment runs it, so it is not unreachable code.
 
 | **File** | **Statements** | **Branches** | **Uncovered** | **Why the interface tests cannot reach it** |
 | -------- | -------------- | ------------ | ------------- | ------------------------------------------- |
