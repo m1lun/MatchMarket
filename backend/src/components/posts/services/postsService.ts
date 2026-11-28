@@ -55,10 +55,7 @@ function textValue(field: PostField): string | null {
   return field.type === 'text' && typeof field.value === 'string' && field.value.trim() !== '' ? field.value : null;
 }
 
-// After a post is saved, remembers the new values it used so they are offered next time:
-// its category, any brand or colour, the text values of custom fields, and the custom
-// fields themselves. Values that are already saved are left as they are. The saves run one
-// at a time, since they share the post's transaction.
+// Saves the post's new option values and custom fields, one at a time since they share its transaction.
 async function rememberNewValues(tx: PostWrites, ownerId: string, category: string, fields: PostField[]): Promise<void> {
   await tx.options.ensure(newOption('category', category, ownerId));
   for (const field of fields) {
