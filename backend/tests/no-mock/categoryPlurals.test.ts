@@ -82,7 +82,7 @@ describe('Unmocked: POST /api/listings categories', () => {
   // Input: a listing created with each category
   // Expected status code: 201
   // Expected behavior: a simple plural is saved as its singular, and a word that only looks plural is unchanged
-  // Expected output: the listing with the saved category
+  // Expected output: the listing with the saved category, as stored
   test.each([
     ['desks', 'desk'],
     ['Desks', 'desk'],
@@ -110,6 +110,7 @@ describe('Unmocked: POST /api/listings categories', () => {
 
     expect(response.status).toBe(201);
     expect(response.body).toMatchObject({ category: saved });
+    expect(await mongo.store.listings.findById((response.body as { id: string }).id)).toMatchObject({ category: saved });
   });
 
   // Input: a listing created as desks

@@ -4,7 +4,7 @@ import request from 'supertest';
 
 import type { PostDoc } from '../../src/components/posts/store/types';
 import { ME, bearer } from '../helpers/dealFixtures';
-import { LISTING, REQUEST, asJson, clearPostData, countIn, fieldsWith, withFields, type PostKind } from '../helpers/postFixtures';
+import { LISTING, REQUEST, clearPostData, countIn, fieldsWith, withFields, type PostKind } from '../helpers/postFixtures';
 import { startTestApp, stopTestApp } from '../helpers/testApp';
 import { createTestStore, type TestStore } from '../helpers/testStore';
 
@@ -41,11 +41,13 @@ interface FailureCase {
   method: string;
 }
 
+// The class, so the spy also catches the copy a transaction uses.
 function storeOf(kind: PostKind, target: Target): object {
   if (target === 'options') {
-    return mongo.store.options;
+    return Object.getPrototypeOf(mongo.store.options) as object;
   }
-  return target === 'customFields' ? mongo.store.customFields : kind.collectionOf(mongo.store);
+  const collection = target === 'customFields' ? mongo.store.customFields : kind.collectionOf(mongo.store);
+  return Object.getPrototypeOf(collection) as object;
 }
 
 // Makes one store method reject, as if MongoDB went away during the request.
@@ -94,7 +96,7 @@ function createTests(kind: PostKind): void {
   // Mocked behavior: options.ensure or customFields.upsert rejects with Error('MongoDB is unreachable') (see table)
   // Input: a valid body with a brand and a custom field
   // Expected status code: 500
-  // Expected behavior: the post was already saved before its values are remembered, so it stays saved
+  // Expected behavior: the post and its values are saved in one transaction, so nothing is saved
   // Expected output: { error: 'Internal Server Error' }
   test.each<FailureCase>([
     { label: 'options.ensure', target: 'options', method: 'ensure' },
@@ -106,8 +108,9 @@ function createTests(kind: PostKind): void {
 
     expect(response.status).toBe(500);
     expect(response.body).toStrictEqual(SERVER_ERROR);
-    expect(spy).toHaveBeenCalled();
-    expect(await storedCount(kind)).toBe(1);
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(await storedCount(kind)).toBe(0);
+    expect(await countIn(mongo.db, 'options')).toBe(0);
   });
 }
 
@@ -173,7 +176,7 @@ function patchTests(kind: PostKind): void {
   // Mocked behavior: options.ensure rejects with Error('MongoDB is unreachable')
   // Input: PATCH /:id of the caller's post adding a brand and a new name
   // Expected status code: 500
-  // Expected behavior: the edit was already saved before its values are remembered, so it stays saved
+  // Expected behavior: the edit and its values are saved in one transaction, so the post is unchanged
   // Expected output: { error: 'Internal Server Error' }
   test('options.ensure Throws: 500', async () => {
     const post = await kind.make(mongo.store, ME);
@@ -184,8 +187,9 @@ function patchTests(kind: PostKind): void {
 
     expect(response.status).toBe(500);
     expect(response.body).toStrictEqual(SERVER_ERROR);
-    expect(spy).toHaveBeenCalled();
-    expect(asJson(await stored(kind, post.id))).toMatchObject({ name: 'Renamed' });
+    expect(spy).toHaveBeenCalledTimes(1);
+    spy.mockRestore();
+    expect(await stored(kind, post.id)).toStrictEqual(post);
   });
 }
 

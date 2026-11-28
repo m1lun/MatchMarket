@@ -2,7 +2,7 @@ import type { Server } from 'node:http';
 
 import request from 'supertest';
 
-import { MAX_NAME_LENGTH, MAX_PHOTOS } from '../../src/shared/models/common';
+import { MAX_DESCRIPTION_LENGTH, MAX_FIELDS, MAX_NAME_LENGTH, MAX_PHOTOS } from '../../src/shared/models/common';
 import type { PostDoc } from '../../src/components/posts/store/types';
 import { ME, OTHER, PHOTO_ID, bearer } from '../helpers/dealFixtures';
 import { LISTING, REQUEST, asJson, clearPostData, countIn, fieldsWith, withFields, type PostKind } from '../helpers/postFixtures';
@@ -76,6 +76,8 @@ async function optionLabels(field: string): Promise<string[]> {
   return found.map((option) => option.label);
 }
 
+const OUT_OF_RANGE = 'a field is outside its allowed values or length';
+
 // The validation rules both kinds share. `index` is where an added field lands in the fields array.
 function sharedInvalidCases(kind: PostKind): InvalidCase[] {
   const index = kind.baseFields.length;
@@ -92,6 +94,19 @@ function sharedInvalidCases(kind: PostKind): InvalidCase[] {
     { label: 'Missing Category', body: kind.body({ category: undefined }), details: ['category is required'] },
     { label: 'Missing Address', body: kind.body({ address: undefined }), details: ['address is required'] },
     { label: 'Description Not Text', body: kind.body({ description: 5 }), details: ['description must be a string'] },
+    {
+      label: 'Description Too Long',
+      body: kind.body({ description: 'a'.repeat(MAX_DESCRIPTION_LENGTH + 1) }),
+      details: [OUT_OF_RANGE],
+    },
+    {
+      label: 'Too Many Fields',
+      body: withFields(
+        kind,
+        Array.from({ length: MAX_FIELDS + 1 - index }, (_, i) => ({ kind: 'custom', label: `Field ${i + 1}`, type: 'text', value: 'x' })),
+      ),
+      details: [OUT_OF_RANGE],
+    },
     {
       label: 'Missing Location',
       body: kind.body({ location: undefined }),

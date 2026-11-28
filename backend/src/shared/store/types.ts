@@ -23,4 +23,7 @@ export interface Store {
   close(): Promise<void>;
 }
 
-export type TransactionStore = Pick<Store, 'ratings' | 'reputations'>;
+export type TransactionStore = Pick<
+  Store,
+  'listings' | 'requests' | 'options' | 'customFields' | 'ratings' | 'reputations' | 'conversations' | 'messages'
+>;

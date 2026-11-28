@@ -107,14 +107,14 @@ describe('Mocked: POST /api/conversations/:id/messages', () => {
   // Mocked behavior: the store method named in each row rejects with Error('MongoDB is unreachable')
   // Input: { text: 'hi' } from ME in a conversation ME is in
   // Expected status code: 500
-  // Expected behavior: the error is handled and the method is called once; if conversations.recordMessage fails the message
-  //   stays stored but the conversation's lastMessage is unchanged
+  // Expected behavior: the error is handled and the method is called once; the message and the conversation's
+  //   lastMessage are saved in one transaction, so nothing is saved
   // Expected output: { error: 'Internal Server Error' }
-  test.each<FailureCase & { messages: number }>([
-    { label: 'conversations.findById', fail: (store) => rejecting(store.conversations, 'findById'), messages: 0 },
-    { label: 'messages.insert', fail: (store) => rejecting(store.messages, 'insert'), messages: 0 },
-    { label: 'conversations.recordMessage', fail: (store) => rejecting(store.conversations, 'recordMessage'), messages: 1 },
-  ])('$label Throws: 500', async ({ fail, messages }: FailureCase & { messages: number }) => {
+  test.each<FailureCase>([
+    { label: 'conversations.findById', fail: (store) => rejecting(store.conversations, 'findById') },
+    { label: 'messages.insert', fail: (store) => rejecting(Object.getPrototypeOf(store.messages), 'insert') },
+    { label: 'conversations.recordMessage', fail: (store) => rejecting(Object.getPrototypeOf(store.conversations), 'recordMessage') },
+  ])('$label Throws: 500', async ({ fail }: FailureCase) => {
     const conversation = await makeListingConversation(mongo.store);
     const spy = fail(mongo.store);
 
@@ -122,26 +122,28 @@ describe('Mocked: POST /api/conversations/:id/messages', () => {
 
     expectServerError(response, spy);
     jest.restoreAllMocks();
-    expect(await storedMessages(mongo.db)).toHaveLength(messages);
+    expect(await storedMessages(mongo.db)).toHaveLength(0);
     expect(await storedConversations(mongo.db)).toMatchObject([{ lastMessage: null }]);
   });
 
   // Mocked behavior: conversations.recordMessage rejects with Error('MongoDB is unreachable') for the first message only
   // Input: { text: 'first' } from ME, then { text: 'second' } from OTHER
   // Expected status code: 500, then 201
-  // Expected behavior: the first message is stored but the conversations list keeps the old last message, a known
-  //   limitation without a transaction; the next message sent sets the last message again, so the list catches up
+  // Expected behavior: the first message is not saved, since its transaction is aborted; the next message is saved
+  //   and becomes the last message
   // Expected output: { error: 'Internal Server Error' }, then the second message
-  test('recordMessage Throws, Next Message Repairs The Last Message: 500, 201', async () => {
+  test('recordMessage Throws, Next Message Is Saved: 500, 201', async () => {
     const conversation = await makeListingConversation(mongo.store);
-    const spy = jest.spyOn(mongo.store.conversations, 'recordMessage').mockRejectedValueOnce(new Error('MongoDB is unreachable'));
+    const spy = jest
+      .spyOn(Object.getPrototypeOf(mongo.store.conversations) as object, 'recordMessage' as never)
+      .mockRejectedValueOnce(new Error('MongoDB is unreachable') as never);
 
     const failed = await post(app, `/api/conversations/${conversation.id}/messages`, { text: 'first' });
     const next = await post(app, `/api/conversations/${conversation.id}/messages`, { text: 'second' }, { userId: OTHER });
 
     expect([failed.status, next.status]).toStrictEqual([500, 201]);
     expect(spy).toHaveBeenCalledTimes(2);
-    expect(await storedMessages(mongo.db)).toMatchObject([{ text: 'first' }, { text: 'second' }]);
+    expect(await storedMessages(mongo.db)).toMatchObject([{ text: 'second' }]);
     expect(await storedConversations(mongo.db)).toMatchObject([{ lastMessage: { senderId: OTHER, text: 'second' } }]);
   });
 });

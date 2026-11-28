@@ -1,12 +1,16 @@
-import { ObjectId, type Collection, type Db, type Document } from 'mongodb';
+import { ObjectId, type ClientSession, type Collection, type Db, type Document } from 'mongodb';
 import { CONVERSATIONS_COLLECTION, MESSAGES_COLLECTION, type Conversation, type LastMessage, type Message, type Proposal, type ProposalStatus } from '../models/conversation';
 import { conversationSchema, messageSchema } from '../models/schema';
 import type { ConversationCollection, MessageCollection } from './types';
-import { applySchema, insertDoc, toDoc, toDocs } from '../../../shared/store/mongoHelpers';
-import type { Stored } from '../../../shared/store/mongoHelpers';
+import { applySchema, inSession, insertDoc, toDoc, toDocs } from '../../../shared/store/mongoHelpers';
+import type { InSession, Stored } from '../../../shared/store/mongoHelpers';
 
 export class MongoConversationCollection implements ConversationCollection {
-  constructor(private readonly collection: Collection) {}
+  private readonly tx: InSession;
+
+  constructor(private readonly collection: Collection, session?: ClientSession) {
+    this.tx = inSession(session);
+  }
 
   // One upsert, so two taps on "Message" can't start two conversations. The filter has no postKind,
   // so the same two people reuse a conversation they already have about these posts.
@@ -46,6 +50,7 @@ export class MongoConversationCollection implements ConversationCollection {
     await this.collection.updateOne(
       { _id: new ObjectId(id) },
       { $set: { lastMessage: message, updatedAt: message.createdAt } },
+      this.tx,
     );
   }
 
@@ -71,10 +76,14 @@ export class MongoConversationCollection implements ConversationCollection {
 }
 
 export class MongoMessageCollection implements MessageCollection {
-  constructor(private readonly collection: Collection) {}
+  private readonly tx: InSession;
+
+  constructor(private readonly collection: Collection, session?: ClientSession) {
+    this.tx = inSession(session);
+  }
 
   insert(doc: Omit<Message, 'id'>): Promise<Message> {
-    return insertDoc<Message>(this.collection, doc);
+    return insertDoc<Message>(this.collection, doc, this.tx);
   }
 
   async removeByConversations(conversationIds: string[]): Promise<void> {

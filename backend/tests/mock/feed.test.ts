@@ -119,7 +119,7 @@ describe('Mocked: GET /api/feed', () => {
   // Mocked behavior: OpenRouteService answers 429 (rate limited), answers 500, or the request fails to connect
   // Input: the id of my open request, which two listings match
   // Expected status code: 200
-  // Expected behavior: the ranked matches are still returned
+  // Expected behavior: the routing service is called once, and the ranked matches are still returned
   // Expected output: both matches with travelMinutes null, and travelTimesAvailable false
   test.each([
     { label: 'Rate Limited', install: (spy: jest.SpyInstance) => spy.mockResolvedValue(routingResponse({}, 429)) },
@@ -127,11 +127,13 @@ describe('Mocked: GET /api/feed', () => {
     { label: 'Unreachable', install: (spy: jest.SpyInstance) => spy.mockRejectedValue(new TypeError('fetch failed')) },
   ])('Routing Service $label', async ({ install }: { label: string; install: (spy: jest.SpyInstance) => void }) => {
     const { requestId, nearId, farId } = await makeFeed();
-    install(jest.spyOn(global, 'fetch'));
+    const fetchSpy = jest.spyOn(global, 'fetch');
+    install(fetchSpy);
 
     const response = await getFeed(`postId=${requestId}`);
 
     expect(response.status).toBe(200);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
     expect(response.body).toMatchObject({
       matches: [
         { post: { id: nearId }, travelMinutes: null },
@@ -144,7 +146,7 @@ describe('Mocked: GET /api/feed', () => {
   // Mocked behavior: OpenRouteService answers 200 with one duration for two listings, or with no durations
   // Input: the id of my open request, which two listings match
   // Expected status code: 200
-  // Expected behavior: the unusable answer is ignored
+  // Expected behavior: the routing service is called once, and its unusable answer is ignored
   // Expected output: travelMinutes null and travelTimesAvailable false
   test.each([
     { label: 'Too Few Durations', body: { durations: [[600]] } },
@@ -152,11 +154,12 @@ describe('Mocked: GET /api/feed', () => {
     { label: 'Non-Numeric Duration', body: { durations: [[600, 'soon']] } },
   ])('Routing Service Returns $label', async ({ body }: { label: string; body: unknown }) => {
     const { requestId } = await makeFeed();
-    jest.spyOn(global, 'fetch').mockResolvedValue(routingResponse(body));
+    const fetchSpy = jest.spyOn(global, 'fetch').mockResolvedValue(routingResponse(body));
 
     const response = await getFeed(`postId=${requestId}`);
 
     expect(response.status).toBe(200);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
     expect(response.body).toMatchObject({
       matches: [{ travelMinutes: null }, { travelMinutes: null }],
       travelTimesAvailable: false,
