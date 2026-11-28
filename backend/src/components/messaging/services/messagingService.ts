@@ -36,6 +36,7 @@ export interface EventPublisher {
 export interface MessagingStore {
   conversations: ConversationCollection;
   messages: MessageCollection;
+  transaction<T>(work: (tx: Pick<MessagingStore, 'conversations' | 'messages'>) => Promise<T>): Promise<T>;
 }
 
 interface PostDoc {
@@ -271,8 +272,11 @@ export class MessagingService {
     const text = parseMessage(body);
     const conversation = await this.findMyConversation(conversationId, me);
     const createdAt = new Date();
-    const message = await this.store.messages.insert({ conversationId: conversation.id, senderId: me, text, createdAt });
-    await this.store.conversations.recordMessage(conversation.id, { senderId: me, text, createdAt });
+    const message = await this.store.transaction(async (tx) => {
+      const saved = await tx.messages.insert({ conversationId: conversation.id, senderId: me, text, createdAt });
+      await tx.conversations.recordMessage(conversation.id, { senderId: me, text, createdAt });
+      return saved;
+    });
     this.events.publish([otherParticipant(conversation, me)], MESSAGE_CREATED, message);
     return message;
   }

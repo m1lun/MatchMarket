@@ -1,4 +1,4 @@
-import { MongoClient, type MongoClientOptions } from 'mongodb';
+import { MongoClient, type Document, type MongoClientOptions } from 'mongodb';
 import { createGridFsPhotoStorage } from '../../components/posts/store/photoStorage';
 import { CONVERSATIONS_COLLECTION, MESSAGES_COLLECTION } from '../../components/messaging/models/conversation';
 import { CUSTOM_FIELDS_COLLECTION } from '../../components/posts/models/customField';
@@ -17,6 +17,9 @@ import { MongoCustomFieldCollection, MongoOptionCollection, MongoPostCollection,
 import { MongoSessionRepo, MongoUserCollection, setupUserCollections } from '../../components/users/store/userStore';
 import type { Store, TransactionStore } from './types';
 
+const listingPrice = (range: Document): Document => ({ price: range });
+const requestPrice = (range: Document): Document => ({ requestFields: { $elemMatch: { key: 'price', value: range } } });
+
 // Connects, sets up each component's collections, and wires the component stores into one Store.
 export async function createMongoStore(uri: string, dbName: string, options?: MongoClientOptions): Promise<Store> {
   const client = new MongoClient(uri, options);
@@ -29,12 +32,8 @@ export async function createMongoStore(uri: string, dbName: string, options?: Mo
     setupMessagingCollections(db),
   ]);
   return {
-    listings: new MongoPostCollection<Listing>(db.collection(LISTINGS_COLLECTION), normaliseListing, (range) => ({
-      price: range,
-    })),
-    requests: new MongoPostCollection<BuyerRequest>(db.collection(REQUESTS_COLLECTION), normaliseRequest, (range) => ({
-      requestFields: { $elemMatch: { key: 'price', value: range } },
-    })),
+    listings: new MongoPostCollection<Listing>(db.collection(LISTINGS_COLLECTION), normaliseListing, listingPrice),
+    requests: new MongoPostCollection<BuyerRequest>(db.collection(REQUESTS_COLLECTION), normaliseRequest, requestPrice),
     options: new MongoOptionCollection(db.collection(OPTIONS_COLLECTION)),
     customFields: new MongoCustomFieldCollection(db.collection(CUSTOM_FIELDS_COLLECTION)),
     users: new MongoUserCollection(db.collection(USERS_COLLECTION)),
@@ -48,8 +47,14 @@ export async function createMongoStore(uri: string, dbName: string, options?: Mo
         let result: T | undefined;
         await session.withTransaction(async () => {
           result = await work({
+            listings: new MongoPostCollection<Listing>(db.collection(LISTINGS_COLLECTION), normaliseListing, listingPrice, session),
+            requests: new MongoPostCollection<BuyerRequest>(db.collection(REQUESTS_COLLECTION), normaliseRequest, requestPrice, session),
+            options: new MongoOptionCollection(db.collection(OPTIONS_COLLECTION), session),
+            customFields: new MongoCustomFieldCollection(db.collection(CUSTOM_FIELDS_COLLECTION), session),
             ratings: new MongoRatingCollection(db.collection(RATINGS_COLLECTION), session),
             reputations: new MongoReputationCollection(db.collection(REPUTATIONS_COLLECTION), session),
+            conversations: new MongoConversationCollection(db.collection(CONVERSATIONS_COLLECTION), session),
+            messages: new MongoMessageCollection(db.collection(MESSAGES_COLLECTION), session),
           });
         });
         return result as T;

@@ -1,4 +1,4 @@
-import { ObjectId, type Collection, type Db, type Document } from 'mongodb';
+import { ObjectId, type ClientSession, type Collection, type Db, type Document } from 'mongodb';
 import { postIndexes } from '../../../shared/models/common';
 import { CUSTOM_FIELDS_COLLECTION, type CustomField } from '../models/customField';
 import { LISTINGS_COLLECTION } from '../models/listing';
@@ -7,8 +7,8 @@ import { REQUESTS_COLLECTION } from '../models/request';
 import { customFieldSchema, listingSchema, optionSchema, requestSchema } from '../models/schema';
 import type { CustomFieldCollection, OpenPostFilter, OptionCollection, PostDoc, PostCollection } from './types';
 import { findOpen, findOpenInCategory } from '../../matching/store/matchingStore';
-import { applySchema, toDoc, WITHOUT_ID } from '../../../shared/store/mongoHelpers';
-import type { Stored } from '../../../shared/store/mongoHelpers';
+import { applySchema, inSession, toDoc, WITHOUT_ID } from '../../../shared/store/mongoHelpers';
+import type { InSession, Stored } from '../../../shared/store/mongoHelpers';
 
 // Posts saved before posts had names take their category as the name.
 function toPostDoc<T extends PostDoc & { name: string; category: string }>(stored: Stored<T>): T {
@@ -17,18 +17,23 @@ function toPostDoc<T extends PostDoc & { name: string; category: string }>(store
 }
 
 export class MongoPostCollection<T extends PostDoc & { name: string; category: string }> implements PostCollection<T> {
+  private readonly tx: InSession;
+
   constructor(
     private readonly collection: Collection,
     // Tidies a post (lower-case keys, trimmed text, no duplicate fields) before it is saved.
     private readonly normalise: (doc: Omit<T, 'id'>) => Omit<T, 'id'>,
     // Listings and requests store their price in different places.
     private readonly priceQuery: (range: Document) => Document,
-  ) {}
+    session?: ClientSession,
+  ) {
+    this.tx = inSession(session);
+  }
 
   async insert(doc: Omit<T, 'id'>): Promise<T> {
     const clean = this.normalise(doc);
     const _id = new ObjectId();
-    await this.collection.insertOne({ ...clean, _id });
+    await this.collection.insertOne({ ...clean, _id }, this.tx);
     return { ...clean, id: _id.toHexString() } as T;
   }
 
@@ -88,7 +93,7 @@ export class MongoPostCollection<T extends PostDoc & { name: string; category: s
   async replace(doc: T): Promise<T> {
     const { id, ...rest } = doc;
     const clean = this.normalise(rest);
-    await this.collection.replaceOne({ _id: new ObjectId(id) }, clean);
+    await this.collection.replaceOne({ _id: new ObjectId(id) }, clean, this.tx);
     return { ...clean, id } as T;
   }
 
@@ -102,7 +107,11 @@ export class MongoPostCollection<T extends PostDoc & { name: string; category: s
 }
 
 export class MongoOptionCollection implements OptionCollection {
-  constructor(private readonly collection: Collection) {}
+  private readonly tx: InSession;
+
+  constructor(private readonly collection: Collection, session?: ClientSession) {
+    this.tx = inSession(session);
+  }
 
   async list(field: string): Promise<Option[]> {
     const found = await this.collection.find({ field }, WITHOUT_ID).sort({ label: 1 }).toArray();
@@ -113,7 +122,7 @@ export class MongoOptionCollection implements OptionCollection {
     const stored = await this.collection.findOneAndUpdate(
       { field: option.field, key: option.key },
       { $setOnInsert: option },
-      { upsert: true, returnDocument: 'after', ...WITHOUT_ID },
+      { upsert: true, returnDocument: 'after', ...WITHOUT_ID, ...this.tx },
     );
     return stored as unknown as Option;
   }
@@ -137,7 +146,11 @@ export class MongoOptionCollection implements OptionCollection {
 }
 
 export class MongoCustomFieldCollection implements CustomFieldCollection {
-  constructor(private readonly collection: Collection) {}
+  private readonly tx: InSession;
+
+  constructor(private readonly collection: Collection, session?: ClientSession) {
+    this.tx = inSession(session);
+  }
 
   async list(ownerId: string): Promise<CustomField[]> {
     const found = await this.collection.find({ ownerId }, WITHOUT_ID).toArray();
@@ -148,7 +161,7 @@ export class MongoCustomFieldCollection implements CustomFieldCollection {
     await this.collection.updateOne(
       { ownerId: def.ownerId, key: def.key },
       { $set: def },
-      { upsert: true },
+      { upsert: true, ...this.tx },
     );
     return def;
   }

@@ -17,12 +17,15 @@ export type { OpenPostFilter, PostFilter } from '../store/types';
 export type PostKind = 'listing' | 'request';
 export type PostOf<K extends PostKind> = K extends 'listing' ? Listing : BuyerRequest;
 
+type PostWrites = Pick<PostsStore, 'listings' | 'requests' | 'options' | 'customFields'>;
+
 export interface PostsStore {
   listings: PostCollection<Listing>;
   requests: PostCollection<BuyerRequest>;
   options: OptionCollection;
   customFields: CustomFieldCollection;
   photos: PhotoStorage;
+  transaction<T>(work: (tx: PostWrites) => Promise<T>): Promise<T>;
 }
 
 export interface PhotoUpload {
@@ -59,15 +62,17 @@ export class PostsService {
     const rules = this.rules(kind);
     const parsed = parsePost(rules, body);
     const now = new Date();
-    const created = await this.collection(kind).insert({
-      ...toPost(rules, parsed),
-      ownerId,
-      status: 'open',
-      createdAt: now,
-      updatedAt: now,
-    } as unknown as Omit<PostOf<K>, 'id'>);
-    await this.rememberNewValues(ownerId, parsed.category, parsed.fields);
-    return created;
+    return this.store.transaction(async (tx) => {
+      const created = await this.collection(kind, tx).insert({
+        ...toPost(rules, parsed),
+        ownerId,
+        status: 'open',
+        createdAt: now,
+        updatedAt: now,
+      } as unknown as Omit<PostOf<K>, 'id'>);
+      await this.rememberNewValues(tx, ownerId, parsed.category, parsed.fields);
+      return created;
+    });
   }
 
   listMine<K extends PostKind>(kind: K, ownerId: string): Promise<PostOf<K>[]> {
@@ -96,14 +101,16 @@ export class PostsService {
     }
     const rules = this.rules(kind);
     const parsed = parsePost(rules, { ...toBody(post), ...changes });
-    const updated = await this.collection(kind).replace({
-      ...post,
-      ...toPost(rules, parsed),
-      status,
-      updatedAt: new Date(),
-    } as PostOf<K>);
-    await this.rememberNewValues(post.ownerId, parsed.category, parsed.fields);
-    return updated;
+    return this.store.transaction(async (tx) => {
+      const updated = await this.collection(kind, tx).replace({
+        ...post,
+        ...toPost(rules, parsed),
+        status,
+        updatedAt: new Date(),
+      } as PostOf<K>);
+      await this.rememberNewValues(tx, post.ownerId, parsed.category, parsed.fields);
+      return updated;
+    });
   }
 
   async remove(kind: PostKind, ownerId: string, id: string): Promise<void> {
@@ -200,26 +207,25 @@ export class PostsService {
   // After a post is saved, remembers the new values it used so they are offered next time:
   // its category, any brand or colour, the text values of custom fields, and the custom
   // fields themselves. Values that are already saved are left as they are.
-  private async rememberNewValues(ownerId: string, category: string, fields: PostField[]): Promise<void> {
-    const saves: Promise<unknown>[] = [this.store.options.ensure(newOption('category', category, ownerId))];
+  private async rememberNewValues(tx: PostWrites, ownerId: string, category: string, fields: PostField[]): Promise<void> {
+    await tx.options.ensure(newOption('category', category, ownerId));
     for (const field of fields) {
       const key = normaliseKey(field.key);
       const value = textValue(field);
       if (field.kind === 'custom' && isOneOf(FIELD_TYPES, field.type)) {
-        saves.push(this.store.customFields.upsert({ ownerId, key, label: field.label.trim(), type: field.type }));
+        await tx.customFields.upsert({ ownerId, key, label: field.label.trim(), type: field.type });
       }
       if (value !== null && (field.kind === 'custom' || OPTION_FIELDS.includes(key))) {
-        saves.push(this.store.options.ensure(newOption(key, value, ownerId)));
+        await tx.options.ensure(newOption(key, value, ownerId));
       }
     }
-    await Promise.all(saves);
   }
 
   private rules(kind: PostKind): PostType {
     return kind === 'listing' ? LISTING_RULES : REQUEST_RULES;
   }
 
-  private collection<K extends PostKind>(kind: K): PostCollection<PostOf<K>> {
-    return (kind === 'listing' ? this.store.listings : this.store.requests) as unknown as PostCollection<PostOf<K>>;
+  private collection<K extends PostKind>(kind: K, store: PostWrites = this.store): PostCollection<PostOf<K>> {
+    return (kind === 'listing' ? store.listings : store.requests) as unknown as PostCollection<PostOf<K>>;
   }
 }
