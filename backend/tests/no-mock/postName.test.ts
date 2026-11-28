@@ -89,6 +89,7 @@ describe('Unmocked: POST /api/listings', () => {
 
     expect(response.status).toBe(201);
     expect(response.body).toMatchObject({ name: 'IKEA oak desk', category: 'desk' });
+    expect(await mongo.store.listings.findById(String(response.body.id))).toMatchObject({ name: 'IKEA oak desk', category: 'desk' });
   });
 
   // Input: a name of exactly MAX_NAME_LENGTH characters
@@ -102,6 +103,7 @@ describe('Unmocked: POST /api/listings', () => {
 
     expect(response.status).toBe(201);
     expect(response.body).toMatchObject({ name });
+    expect(await mongo.store.listings.findById(String(response.body.id))).toMatchObject({ name });
   });
 
   // Input: a listing with no name, a blank name, or a name that is not a string
@@ -132,6 +134,7 @@ describe('Unmocked: POST /api/requests', () => {
 
     expect(response.status).toBe(201);
     expect(response.body).toMatchObject({ name: 'Standing desk' });
+    expect(await mongo.store.requests.findById(String(response.body.id))).toMatchObject({ name: 'Standing desk' });
   });
 
   // Input: a request with a name one character too long
@@ -163,6 +166,7 @@ describe('Unmocked: PATCH /api/listings/:id', () => {
 
     expect(response.status).toBe(200);
     expect(response.body).toMatchObject({ name: 'Oak desk, barely used' });
+    expect(await mongo.store.listings.findById(String(created.body.id))).toMatchObject({ name: 'Oak desk, barely used' });
   });
 
   // Input: a change to the price only
@@ -176,6 +180,7 @@ describe('Unmocked: PATCH /api/listings/:id', () => {
 
     expect(response.status).toBe(200);
     expect(response.body).toMatchObject({ name: 'IKEA oak desk', price: 45 });
+    expect(await mongo.store.listings.findById(String(created.body.id))).toMatchObject({ name: 'IKEA oak desk', price: 45 });
   });
 
   // Input: a blank name

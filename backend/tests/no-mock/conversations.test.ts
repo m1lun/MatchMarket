@@ -77,6 +77,7 @@ describe('Unmocked: POST /api/conversations', () => {
 
     expect(response.status).toBe(201);
     expect(response.body).toMatchObject({ listingId: null, requestId: buyerRequest.id, sellerId: ME, buyerId: OTHER, postKind: 'request' });
+    expect(await mongo.store.conversations.findById(String(response.body.id))).toMatchObject({ requestId: buyerRequest.id, sellerId: ME, buyerId: OTHER });
   });
 
   // Input: { postId, postKind: 'listing' } for a listing ME already has a conversation about
@@ -106,6 +107,7 @@ describe('Unmocked: POST /api/conversations', () => {
 
     expect([mine.status, theirs.status]).toStrictEqual([201, 201]);
     expect(mine.body.id).not.toBe(theirs.body.id);
+    expect(await storedConversations(mongo.db)).toMatchObject([{ buyerId: ME }, { buyerId: STRANGER }]);
   });
 
   // Input: { postId, postKind: 'listing', myPostId } for OTHER's listing, recommended for ME's open request
@@ -120,6 +122,7 @@ describe('Unmocked: POST /api/conversations', () => {
 
     expect(response.status).toBe(201);
     expect(response.body).toMatchObject({ listingId: listing.id, requestId: myRequest.id, sellerId: OTHER, buyerId: ME });
+    expect(await mongo.store.conversations.findById(String(response.body.id))).toMatchObject({ listingId: listing.id, requestId: myRequest.id });
   });
 
   // Input: { postId, postKind: 'listing', myPostId } for a listing ME already has a conversation about, with a request it didn't have

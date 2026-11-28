@@ -203,5 +203,6 @@ describe('Unmocked: the test seller only acts in its tester’s own conversation
 
     expect(response.status).toBe(201);
     expect((response.body as { senderId: string }).senderId).toBe(e2ePartnerId(ME));
+    expect(await mongo.store.messages.listByConversation(conversationId, 50)).toContainEqual(expect.objectContaining({ senderId: e2ePartnerId(ME), text: 'hi' }));
   });
 });

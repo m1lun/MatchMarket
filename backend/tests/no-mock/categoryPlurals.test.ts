@@ -140,6 +140,7 @@ describe('Unmocked: PATCH /api/listings/:id categories', () => {
 
     expect(response.status).toBe(200);
     expect(response.body).toMatchObject({ category: 'lamp' });
+    expect(await mongo.store.listings.findById(String(created.body.id))).toMatchObject({ category: 'lamp' });
   });
 });
 
@@ -154,6 +155,7 @@ describe('Unmocked: POST /api/options', () => {
 
     expect(response.status).toBe(201);
     expect(response.body).toMatchObject({ field: 'category', key: 'desk', label: 'desk' });
+    expect(await mongo.store.options.list('category')).toMatchObject([{ field: 'category', key: 'desk', label: 'desk' }]);
   });
 
   // Input: the brand option Levis
@@ -165,6 +167,7 @@ describe('Unmocked: POST /api/options', () => {
 
     expect(response.status).toBe(201);
     expect(response.body).toMatchObject({ field: 'brand', key: 'levis', label: 'Levis' });
+    expect(await mongo.store.options.list('brand')).toMatchObject([{ field: 'brand', key: 'levis', label: 'Levis' }]);
   });
 });
 
