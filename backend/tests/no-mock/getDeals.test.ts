@@ -122,7 +122,7 @@ describe('Unmocked: GET /api/deals', () => {
   // Input: GET /api/deals as the seller, or as the buyer when the seller has ratings [5, 4]
   // Expected status code: 200
   // Expected behavior: caller's role is reported and otherUser is the other party with their name and score
-  // Expected output: one deal with role, the listing's name as title, listing, request: null, otherUser and null ratings
+  // Expected output: one deal with role, the listing's name as title, listing with its address and location, request: null, otherUser and null ratings
   test.each([
     { label: 'Seller', sellerId: ME, buyerId: OTHER, role: 'seller', otherStars: [], score: null, ratingCount: 0 },
     { label: 'Buyer', sellerId: OTHER, buyerId: ME, role: 'buyer', otherStars: [5, 4], score: 4.5, ratingCount: 2 },
@@ -144,7 +144,14 @@ describe('Unmocked: GET /api/deals', () => {
           agreedPrice: 40,
           createdAt: deal.createdAt.toISOString(),
           title: 'IKEA oak chair',
-          listing: { id: listing.id, category: 'chair', price: 40, photoId: PHOTO_ID },
+          listing: {
+            id: listing.id,
+            category: 'chair',
+            price: 40,
+            photoId: PHOTO_ID,
+            address: listing.address,
+            location: listing.location,
+          },
           request: null,
           otherUser: { id: other, score, ratingCount, firstName: 'Jane', lastName: 'Doe' },
           myRating: null,
@@ -225,7 +232,7 @@ describe('Unmocked: GET /api/deals', () => {
   // Input: a deal with a listing and a request, a listing only, or a request only
   // Expected status code: 200
   // Expected behavior: title is the listing's name when there is one, otherwise the request's name
-  // Expected output: deal with title, and listing and request summaries or null
+  // Expected output: deal with title, and listing and request summaries, each with its address and location, or null
   test.each([
     { label: 'A Listing And A Request', listing: true, request: true, title: 'Chair' },
     { label: 'A Listing Only', listing: true, request: false, title: 'Chair' },
@@ -243,8 +250,14 @@ describe('Unmocked: GET /api/deals', () => {
     expect(dealsOf(response)).toMatchObject([
       {
         title,
-        listing: listing === undefined ? null : { id: listing.id, category: 'chair', price: 40, photoId: PHOTO_ID },
-        request: buyerRequest === undefined ? null : { id: buyerRequest.id, category: 'desk', photoId: PHOTO_ID },
+        listing:
+          listing === undefined
+            ? null
+            : { id: listing.id, category: 'chair', price: 40, photoId: PHOTO_ID, address: listing.address, location: listing.location },
+        request:
+          buyerRequest === undefined
+            ? null
+            : { id: buyerRequest.id, category: 'desk', photoId: PHOTO_ID, address: buyerRequest.address, location: buyerRequest.location },
       },
     ]);
   });

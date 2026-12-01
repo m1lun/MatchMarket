@@ -1,6 +1,6 @@
 import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from '../../../shared/errors';
 import { isObject } from '../../../shared/http/checks';
-import { MAX_COMMENT_LENGTH, MAX_STARS, MIN_STARS } from '../../../shared/models/common';
+import { MAX_COMMENT_LENGTH, MAX_STARS, MIN_STARS, type GeoPoint } from '../../../shared/models/common';
 import type { TransactionStore } from '../../../shared/store/types';
 import type { PostsService } from '../../posts/services/postsService';
 import type { PublicUser } from '../../users/models/user';
@@ -68,6 +68,8 @@ interface PostView {
   category?: string;
   price?: number;
   photoIds?: string[];
+  address?: string;
+  location?: GeoPoint;
 }
 
 // What the page of deals points at, looked up by id.
@@ -109,9 +111,25 @@ function dealView(deal: Deal, me: string, lookups: Lookups) {
     listing:
       listing === undefined
         ? null
-        : { id: deal.listingId, category: listing.category, price: listing.price, photoId: firstPhotoId(listing) },
+        : {
+            id: deal.listingId,
+            category: listing.category,
+            price: listing.price,
+            photoId: firstPhotoId(listing),
+            address: listing.address,
+            location: listing.location,
+          },
+    // Each post's address and location let the deal card show the other user's post on a map.
     request:
-      request === undefined ? null : { id: deal.requestId, category: request.category, photoId: firstPhotoId(request) },
+      request === undefined
+        ? null
+        : {
+            id: deal.requestId,
+            category: request.category,
+            photoId: firstPhotoId(request),
+            address: request.address,
+            location: request.location,
+          },
     // A user with no profile, e.g. one whose account was removed, has empty names.
     otherUser: {
       ...reputationSummary(other, lookups.reputationOf.get(other)),
@@ -142,8 +160,8 @@ export class DealsService {
       this.store.ratings.listByDeals(page.map((deal) => deal.id)),
       this.store.reputations.findMany(others),
       this.users.findPublicByIds(others),
-      this.posts.findByIds('listing', present(page.map((deal) => deal.listingId)), ['name', 'category', 'price', 'photoIds'], true),
-      this.posts.findByIds('request', present(page.map((deal) => deal.requestId)), ['name', 'category', 'photoIds'], true),
+      this.posts.findByIds('listing', present(page.map((deal) => deal.listingId)), ['name', 'category', 'price', 'photoIds', 'address', 'location'], true),
+      this.posts.findByIds('request', present(page.map((deal) => deal.requestId)), ['name', 'category', 'photoIds', 'address', 'location'], true),
     ]);
     const lookups: Lookups = {
       ratingBy: new Map(ratings.map((rating) => [`${rating.dealId}:${rating.raterId}`, rating])),

@@ -1,6 +1,7 @@
 package com.example.cpen321application.components.deals.model
 
 import com.example.cpen321application.components.users.model.SessionManager
+import com.example.cpen321application.components.posts.model.locationOf
 import com.example.cpen321application.components.posts.model.objects
 import java.io.IOException
 import java.net.URLEncoder
@@ -72,7 +73,8 @@ private fun parsePost(post: JSONObject): DealPost = DealPost(
     id = post.getString("id"),
     category = post.getString("category"),
     price = post.optDouble("price").takeUnless { it.isNaN() },
-    photoId = post.optText("photoId")
+    photoId = post.optText("photoId"),
+    location = locationOf(post)
 )
 
 private fun parseOtherUser(user: JSONObject): OtherUser = OtherUser(

@@ -76,12 +76,7 @@ fun DealsTab(
         }
     }
     val actions = remember(viewModel, onOpenPost) {
-        DealActions(
-            onRate = viewModel::startRating,
-            onOpenPost = { post, isRequest -> viewModel.openPost(post, isRequest, onOpenPost) },
-            location = { viewModel.locations[it.id] },
-            loadLocation = viewModel::loadLocation
-        )
+        DealActions(viewModel::startRating) { post, isRequest -> viewModel.openPost(post, isRequest, onOpenPost) }
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
