@@ -26,11 +26,16 @@ import kotlin.math.floor
 // so the circle never sits on the real address. 1.6 km reaches every corner of a cell, so the point is
 // always inside the circle.
 private const val GRID_DEGREES = 0.02
+private const val CELL_MIDDLE = 0.5
 private const val AREA_RADIUS_M = 1_600.0
 private const val AREA_ZOOM = 12f
 private const val PIN_ZOOM = 15f
 private const val AREA_FILL_ALPHA = 0.2f
 private const val AREA_OUTLINE_WIDTH = 4f
+
+// The pin's tip is at the middle of its bottom edge, so that is the point placed on the location.
+private const val PIN_ANCHOR_X = 0.5f
+private const val PIN_ANCHOR_Y = 1f
 
 /**
  * A small Google map that ignores touches. With approximate, it shows a circle around
@@ -63,7 +68,7 @@ fun LocationMap(latitude: Double, longitude: Double, approximate: Boolean, modif
     }
 }
 
-private fun cellCentre(degrees: Double): Double = (floor(degrees / GRID_DEGREES) + 0.5) * GRID_DEGREES
+private fun cellCentre(degrees: Double): Double = (floor(degrees / GRID_DEGREES) + CELL_MIDDLE) * GRID_DEGREES
 
 private fun area(map: GoogleMap, centre: LatLng, colour: Color) {
     map.addCircle(
@@ -83,6 +88,6 @@ private fun pin(map: GoogleMap, context: Context, point: LatLng) {
         MarkerOptions()
             .position(point)
             .icon(BitmapDescriptorFactory.fromBitmap(icon))
-            .anchor(0.5f, 1f)
+            .anchor(PIN_ANCHOR_X, PIN_ANCHOR_Y)
     )
 }
