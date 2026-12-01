@@ -12,4 +12,9 @@ API_BASE_URL=https\://34.168.1.92\:3000
 # sign-in as issued to the wrong audience. Not a secret: it ships in the APK.
 GOOGLE_CLIENT_ID=
 
+# Maps SDK for Android key, for the post and deal maps. Without it the maps
+# stay blank. Not a secret: it ships in the APK, so restrict it to this app's
+# package name and signing SHA-1 in the Google Cloud console.
+MAPS_API_KEY=
+
 # Other API keys, secrets, and configurations

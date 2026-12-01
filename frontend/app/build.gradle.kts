@@ -45,6 +45,8 @@ android {
             "GOOGLE_CLIENT_ID",
             "\"${localProperty("GOOGLE_CLIENT_ID")}\""
         )
+        // The Maps SDK reads its key from the manifest, not from BuildConfig.
+        manifestPlaceholders["MAPS_API_KEY"] = localProperty("MAPS_API_KEY")
     }
 
     // Google sign-in only works when the APK's signing-key SHA-1 is registered
@@ -108,6 +110,8 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("io.coil-kt.coil3:coil-compose:3.0.4")
     implementation("io.coil-kt.coil3:coil-network-okhttp:3.0.4")
+    // Google maps for post and deal locations; needs MAPS_API_KEY in local.properties.
+    implementation("com.google.android.gms:play-services-maps:19.0.0")
     testImplementation(libs.junit)
     // Android only ships a stub of org.json; JVM unit tests need the real one.
     testImplementation("org.json:json:20240303")
