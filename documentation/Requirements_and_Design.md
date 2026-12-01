@@ -62,7 +62,7 @@
 | 2026-11-26 | 4.1, 4.6 | Following TA feedback, each component now has a service that owns its rules, and other components call that service instead of reading or writing its data. Accepting a proposal now asks Deals to record the deal (`recordDeal`) and Posts to close the posts (`closeForDeal`), instead of Messaging writing both itself. Section 4.1 lists the internal interfaces other components call (Posts' `findById`, `findByIds`, `listOpen`, `listOpenInCategory` and `closeForDeal`, Users' `findPublicByIds`, and Deals' `recordDeal` and `earlierDeal`), and the View Deals, View Recommendations, Send a Message and Filter Feed sequence diagrams now read posts and users through Posts and Users. |
 | 2026-11-26 | 3.2, 3.3, 3.4, 3.5, 4.1, 4.3, 4.4, 4.5, 4.6 | Following the CP3 TA feedback: one User actor, since buying and selling use the same use cases; Google is "Google Sign-In" everywhere, with the interface the backend calls; Manage profile is split into View profile and Edit address, in the text and the use case diagram, so the later use cases are renumbered; Use Case 3 failure 1a and Use Case 4 steps 7 and 7a1 describe only what the user sees; the Matching interface no longer mentions filters that were never built; Section 4.4 names the test libraries in use. In every sequence diagram the app has activation bars, and each call shows its result before the branches on it, so a network failure is a missing response rather than a second reply. After the services refactor, the diagrams pass `firstPhotoOnly` to Posts' `findByIds` as the code does, View Recommendations shows the feed filters it applies (`passesFilter`), and Send a Message sends the live update before it replies 201; Section 4.5 says other components go through Posts' and Deals' services. |
 | 2026-11-27 | 4.1 | Feeds leave out other testers' test posts, and no conversation can be started about one, so the test routes can be on for the VM. |
-| 2026-11-27 | 3.1, 3.4, 4.1, 4.3, 4.4, 4.5 | Added maps of where posts are. Another user's post shows only its approximate area, as a circle, instead of its address; a deal card shows the other user's post with a pin and its address, as do the posts opened from it. The app hides the address on screen only: the feed routes still return each post's address and location. The maps are OpenStreetMap's, drawn with osmdroid; the dependencies diagram shows the app fetching map tiles from OpenStreetMap, and Section 4.1 says the deal cards read the other user's post through Matching's single-post route. |
+| 2026-11-27 | 3.1, 3.4, 4.1, 4.3, 4.4, 4.5 | Added maps of where posts are. Another user's post shows only its approximate area, as a circle, instead of its address; a deal card shows the other user's post with a pin and its address, as do the posts opened from it. The app hides the address on screen only: the feed routes still return each post's address and location. The maps are Google Maps, drawn with the Maps SDK for Android; the dependencies diagram shows the app fetching maps from Google Maps, and Section 4.1 says the deal cards read the other user's post through Matching's single-post route. |
 
 ---
 
@@ -494,9 +494,9 @@ None. Mock-ups are optional, and the use cases above describe each screen's fiel
     - **Purpose**: Travel times between the user's post and the first page of recommended posts, from its matrix API, for walking, cycling or driving. The backend needs an `ORS_API_KEY`; without it the feed is returned without travel times.
     - **Interface**: `POST /v2/matrix/{profile}`, where the profile is `foot-walking`, `cycling-regular` or `driving-car`, with JSON `{ locations, sources, destinations, metrics: ["duration"] }`. Returns `{ durations }`, one row of travel times in seconds from the source to each destination, null where there is no route.
 
-4. **OpenStreetMap**
-    - **Purpose**: Map tiles for the post and deal maps, which osmdroid downloads. It needs no key; the app names itself in its requests (`MatchMarket/<version> (Android)`), as OpenStreetMap's tile usage policy asks. OpenStreetMap blocks the app's `com.example` application id, so the app does not send that.
-    - **Interface**: `GET https://tile.openstreetmap.org/{z}/{x}/{y}.png`, which returns one 256 × 256 map tile.
+4. **Google Maps**
+    - **Purpose**: The post and deal maps, which the Maps SDK for Android downloads and draws in lite mode, as a still image. The app needs a `MAPS_API_KEY` in `local.properties`, a key for the Maps SDK for Android; without it the maps stay blank.
+    - **Interface**: `void getMapAsync(OnMapReadyCallback callback)` on a `MapView`, which answers through `callback.onMapReady(GoogleMap map)`; then `Circle addCircle(CircleOptions options)`, `Marker addMarker(MarkerOptions options)` and `void moveCamera(CameraUpdate update)` on that map.
 
 ### **4.4. Frameworks and Libraries**
 
@@ -533,9 +533,9 @@ None. Mock-ups are optional, and the use cases above describe each screen's fiel
 11. **dotenv** (backend)
     - **Purpose**: Loads the backend's configuration and secrets, such as `MONGODB_URI`, `GOOGLE_CLIENT_ID` and `JWT_SECRET`, from `backend/.env` at startup.
     - **Reason**: Keeps secrets in a gitignored file instead of in the code or the shell.
-12. **osmdroid** (frontend)
+12. **Maps SDK for Android** (frontend)
     - **Purpose**: Shows the post and deal maps, with a circle or a pin.
-    - **Reason**: Draws OpenStreetMap maps without an API key or Google Play services.
+    - **Reason**: Google's own map library for Android. Its lite mode draws a small still map that suits cards in a scrolling list, and the app already relies on Google Play services for sign-in.
 
 ### **4.5. Dependencies Diagram**
 
@@ -555,13 +555,13 @@ flowchart LR
     G[Google Sign-In]
     GEO[Android Geocoder]
     ORS[OpenRouteService]
-    OSM[OpenStreetMap]
+    GM[Google Maps]
 
     FE --> UA
     FE --> P
     FE --> M
     FE --> GEO
-    FE --> OSM
+    FE --> GM
     FE --> D
     FE --> MS
     UA --> G
