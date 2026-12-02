@@ -41,6 +41,7 @@
 | 2026-11-28 | 2 | Following TA feedback: saving a post or a message is now one transaction, so the mocked tests that expected a half-saved post or message after a 500 now expect nothing saved; the category tests read the saved post back; tests added for a description over 2,000 characters and more than 16 fields; the mocked feed tests check the routing service was called. |
 | 2026-11-28 | 2 | Following TA feedback, write tests that checked only the response now also read the saved post, option, conversation or message back from the database, and every mocked Google sign-in test checks that Google was called. |
 | 2026-11-28 | 4 | `managesPostFromItsDetailScreen` scrolls to the delete icon before tapping it, as it does for the other buttons, since the post's map can push the icon below the screen. |
+| 2026-12-02 | 2, 3 | Re-ran the back-end interface and NFR tests at the M3 code freeze, commit `6a60431`: 780 tests passed (118 with mocks, 662 without) and all 5 NFR tests passed. The coverage screenshots, the combined branch coverage (98.26%), `env.ts`'s branch coverage and the NFR timings are from that run, and the reason for `env.ts`'s coverage now says that its branch coverage depends on `backend/.env`. The five interface rows that linked to the old commit now link to the files, like the others. |
 
 ---
 
@@ -52,11 +53,11 @@
 
 | **Interface** | **Describe Group Location, No Mocks** | **Describe Group Location, With Mocks** | **Mocked Components** |
 | ------------- | ------------------------------------- | --------------------------------------- | --------------------- |
-| **GET /api/deals** | [`tests/no-mock/getDeals.test.ts#L95`](https://github.com/m1lun/MatchMarket/blob/b474b3485e9c68d9fc969316362691dcc93a3de3/backend/tests/no-mock/getDeals.test.ts#L95) | [`tests/mock/getDeals.test.ts#L45`](https://github.com/m1lun/MatchMarket/blob/b474b3485e9c68d9fc969316362691dcc93a3de3/backend/tests/mock/getDeals.test.ts#L45) | Deals DB, Ratings DB, Reputations DB, Users DB, Listings DB, Requests DB |
-| **POST /api/deals/:id/ratings** | [`tests/no-mock/ratings.test.ts#L260`](https://github.com/m1lun/MatchMarket/blob/b474b3485e9c68d9fc969316362691dcc93a3de3/backend/tests/no-mock/ratings.test.ts#L260) | [`tests/mock/ratings.test.ts#L81`](https://github.com/m1lun/MatchMarket/blob/b474b3485e9c68d9fc969316362691dcc93a3de3/backend/tests/mock/ratings.test.ts#L81) | Deals DB, Ratings DB, Reputations DB |
-| **PUT /api/deals/:id/ratings** | [`tests/no-mock/ratings.test.ts#L348`](https://github.com/m1lun/MatchMarket/blob/b474b3485e9c68d9fc969316362691dcc93a3de3/backend/tests/no-mock/ratings.test.ts#L348) | [`tests/mock/ratings.test.ts#L116`](https://github.com/m1lun/MatchMarket/blob/b474b3485e9c68d9fc969316362691dcc93a3de3/backend/tests/mock/ratings.test.ts#L116) | Deals DB, Ratings DB, Reputations DB |
-| **GET /api/feed/listings/:id** | [`tests/no-mock/dealPost.test.ts#L97`](https://github.com/m1lun/MatchMarket/blob/b474b3485e9c68d9fc969316362691dcc93a3de3/backend/tests/no-mock/dealPost.test.ts#L97) | [`tests/mock/dealPost.test.ts#L34`](https://github.com/m1lun/MatchMarket/blob/b474b3485e9c68d9fc969316362691dcc93a3de3/backend/tests/mock/dealPost.test.ts#L34) | Listings DB |
-| **GET /api/feed/requests/:id** | [`tests/no-mock/dealPost.test.ts#L102`](https://github.com/m1lun/MatchMarket/blob/b474b3485e9c68d9fc969316362691dcc93a3de3/backend/tests/no-mock/dealPost.test.ts#L102) | [`tests/mock/dealPost.test.ts#L54`](https://github.com/m1lun/MatchMarket/blob/b474b3485e9c68d9fc969316362691dcc93a3de3/backend/tests/mock/dealPost.test.ts#L54) | Requests DB |
+| **GET /api/deals** | [`tests/no-mock/getDeals.test.ts#L95`](../backend/tests/no-mock/getDeals.test.ts#L95) | [`tests/mock/getDeals.test.ts#L45`](../backend/tests/mock/getDeals.test.ts#L45) | Deals DB, Ratings DB, Reputations DB, Users DB, Listings DB, Requests DB |
+| **POST /api/deals/:id/ratings** | [`tests/no-mock/ratings.test.ts#L260`](../backend/tests/no-mock/ratings.test.ts#L260) | [`tests/mock/ratings.test.ts#L81`](../backend/tests/mock/ratings.test.ts#L81) | Deals DB, Ratings DB, Reputations DB |
+| **PUT /api/deals/:id/ratings** | [`tests/no-mock/ratings.test.ts#L348`](../backend/tests/no-mock/ratings.test.ts#L348) | [`tests/mock/ratings.test.ts#L116`](../backend/tests/mock/ratings.test.ts#L116) | Deals DB, Ratings DB, Reputations DB |
+| **GET /api/feed/listings/:id** | [`tests/no-mock/dealPost.test.ts#L97`](../backend/tests/no-mock/dealPost.test.ts#L97) | [`tests/mock/dealPost.test.ts#L34`](../backend/tests/mock/dealPost.test.ts#L34) | Listings DB |
+| **GET /api/feed/requests/:id** | [`tests/no-mock/dealPost.test.ts#L102`](../backend/tests/no-mock/dealPost.test.ts#L102) | [`tests/mock/dealPost.test.ts#L54`](../backend/tests/mock/dealPost.test.ts#L54) | Requests DB |
 | **POST /api/conversations** | [`tests/no-mock/conversations.test.ts#L53`](../backend/tests/no-mock/conversations.test.ts#L53), test posts in [`tests/no-mock/e2eIsolation.test.ts#L112`](../backend/tests/no-mock/e2eIsolation.test.ts#L112) | [`tests/mock/conversations.test.ts#L40`](../backend/tests/mock/conversations.test.ts#L40) | Listings DB, Requests DB, Conversations DB |
 | **GET /api/conversations** | [`tests/no-mock/conversations.test.ts#L250`](../backend/tests/no-mock/conversations.test.ts#L250) | [`tests/mock/conversations.test.ts#L65`](../backend/tests/mock/conversations.test.ts#L65) | Conversations DB, Users DB, Listings DB |
 | **GET /api/conversations/:id/messages** | [`tests/no-mock/conversations.test.ts#L356`](../backend/tests/no-mock/conversations.test.ts#L356) | [`tests/mock/conversations.test.ts#L86`](../backend/tests/mock/conversations.test.ts#L86) | Conversations DB, Messages DB |
@@ -112,7 +113,7 @@ The mocked tests use `jest.spyOn` to make one dependency fail at a time: a store
 
 #### 2.1.2. Commit Hash Where Tests Run
 
-`b474b3485e9c68d9fc969316362691dcc93a3de3`
+`6a60431f57a53fe5b4440511ab66cf655256a3c4`
 
 #### 2.1.3. Explanation on How to Run the Tests
 
@@ -122,7 +123,7 @@ The mocked tests use `jest.spyOn` to make one dependency fail at a time: a store
      ```
      git clone https://github.com/m1lun/MatchMarket.git
      cd MatchMarket
-     git checkout b474b3485e9c68d9fc969316362691dcc93a3de3
+     git checkout 6a60431f57a53fe5b4440511ab66cf655256a3c4
      ```
 
 2. **Install the Tools**:
@@ -170,12 +171,12 @@ These are the Jest reports for every back-end file at the commit above: 780 test
 
 **Reasons for coverage below 100%:**
 
-Combined, the tests reach 98.32% of statements, 98.37% of branches, 98.39% of functions and 98.27% of lines; every file not listed below is at 100%. The 30 uncovered statements are start-up code, which runs once before the server accepts requests. The interface tests call the app through Supertest without starting a server, so they cannot reach it. Every deployment runs it, so it is not unreachable code.
+Combined, the tests reach 98.32% of statements, 98.26% of branches, 98.39% of functions and 98.27% of lines; every file not listed below is at 100%. The 30 uncovered statements are start-up code, which runs once before the server accepts requests. The interface tests call the app through Supertest without starting a server, so they cannot reach it. Every deployment runs it, so it is not unreachable code.
 
 | **File** | **Statements** | **Branches** | **Uncovered** | **Why the interface tests cannot reach it** |
 | -------- | -------------- | ------------ | ------------- | ------------------------------------------- |
 | `index.ts` | 0% | 0% | The whole file | The server's entry point: it connects to MongoDB, runs the start-up data steps, starts the HTTP or HTTPS server and closes it on SIGINT/SIGTERM. The tests never start a real server; running this file would open a real port and connect to the configured database. |
-| `shared/config/env.ts` | 80% | 68.96% | Lines 10, 16, 34, 46, and the defaults on lines 5, 43, 62 and 66 | Reads the environment once when the server starts. The tests always supply a valid configuration (`tests/setup.ts`), so the four errors that stop a misconfigured server (an invalid `PORT`, a missing `MONGODB_URI`, no `GOOGLE_CLIENT_ID`, a `JWT_SECRET` under 32 characters) and the defaults for unset optional variables never run. A request cannot change the configuration. |
+| `shared/config/env.ts` | 80% | 65.51% | Lines 10, 16, 34 and 46, and one side of the branches for `PORT`, `JWT_SECRET`, `MONGODB_DB` and `ORS_API_KEY` on lines 5, 43, 62 and 66 | Reads the environment once when the server starts. The tests always supply a valid configuration (`tests/setup.ts`), so the four errors that stop a misconfigured server (an invalid `PORT`, a missing `MONGODB_URI`, no `GOOGLE_CLIENT_ID`, a `JWT_SECRET` under 32 characters) never run. The file also reads `backend/.env`, so each of those variables takes either its set or its unset branch, depending on that file: in this run, `PORT` and `JWT_SECRET` were set and `MONGODB_DB` and `ORS_API_KEY` were not. On another machine the branch percentage of this file can differ slightly. A request cannot change the configuration. |
 | `shared/store/mongoHelpers.ts` | 95% | 80% | Line 34 | `applySchema` updates the validator of a collection that already exists, which happens when the server restarts on an existing database. It runs only while the store opens at start-up, and each test file starts with a new, empty database so that tests stay independent, so the collections never exist yet. |
 
 ---
@@ -196,16 +197,16 @@ Run the NFR tests with `./scripts/run-backend-nfr-tests.sh`.
 **NFR 1:** the test saves 1,000 of another user's open chair listings, all meeting the hard requirements of my chair request, with varied prices, conditions, places, brands and colours, so every one is scored on each request. The request has a hard maximum price and soft preferences for condition, brand and colour. Without an OpenRouteService key, as NFR 1 excludes the travel-time lookup, it first asks for the last page (`cursor=980`) and checks that it holds 20 matches and no next cursor, which shows that all 1,000 candidates met the hard requirements and were ranked. It then sends one warm-up request and 100 `GET /api/feed?postId=<id>` requests one after another through Supertest, timing each from sending the request to receiving the whole response. It checks that each returns 20 matches and the next cursor, takes the 95th percentile of the 100 response times, and checks that it is under 1 second. It logs the measured times:
 
 ```
-NFR 1: 100 requests, 1000 candidates: p50 40.9 ms, p95 51.5 ms, max 78.7 ms, mean 41.7 ms (limit 1000 ms at p95)
+NFR 1: 100 requests, 1000 candidates: p50 48.9 ms, p95 81.7 ms, max 107.9 ms, mean 55.0 ms (limit 1000 ms at p95)
 ```
 
 **NFR 2:** the test uses the same workload as NFR 1, 1,000 open listings that all match my request, so the feed does its full ranking work while the routing service is failing. For each way OpenRouteService can fail, it first gets the feed with a working routing service (mocked), then replaces it with the failure and times one `GET /api/feed` request. For a service that never answers, it checks that the feed abandons the routing request after `ROUTING_TIMEOUT_MS` (2 seconds), so the time is at least 2 seconds, and still answers in under 3 seconds. For a service that is rate-limited (429), fails (500) or refuses the connection, it checks that the feed answers in under 3 seconds without waiting for the timeout. In every case it checks that the feed returns the same 20 matches in the same ranked order as with a working routing service, in order of score, each with `travelMinutes` null, and with `travelTimesAvailable` false, which the app shows as "Travel time unavailable". It also checks that each feed asks the routing service once, for the 20 results on the first page only.
 
 ```
-NFR 2: routing service never answers, 1000 candidates: feed answered in 2042 ms (limit 3000 ms)
-NFR 2: routing service is rate-limited (429), 1000 candidates: feed answered in 31 ms (limit 3000 ms)
-NFR 2: routing service fails (500), 1000 candidates: feed answered in 54 ms (limit 3000 ms)
-NFR 2: routing service is unreachable, 1000 candidates: feed answered in 34 ms (limit 3000 ms)
+NFR 2: routing service never answers, 1000 candidates: feed answered in 2091 ms (limit 3000 ms)
+NFR 2: routing service is rate-limited (429), 1000 candidates: feed answered in 76 ms (limit 3000 ms)
+NFR 2: routing service fails (500), 1000 candidates: feed answered in 76 ms (limit 3000 ms)
+NFR 2: routing service is unreachable, 1000 candidates: feed answered in 73 ms (limit 3000 ms)
 ```
 
 Output of `./scripts/run-backend-nfr-tests.sh`:
