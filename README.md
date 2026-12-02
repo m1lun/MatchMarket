@@ -119,7 +119,7 @@ The feed shows other users' posts. It needs the session token too.
 - `GET /api/feed/listings?limit=20&before=<id>`: open listings from everyone except you, newest first: `{ "listings": [...], "nextCursor" }`.
 - `GET /api/feed/requests?limit=20&before=<id>`: the same for requests: `{ "requests": [...], "nextCursor" }`.
 - `GET /api/feed/listings/:id`, `GET /api/feed/requests/:id`: one listing or request, open or closed, to any signed-in user, used to open the posts of a deal. `404` for a malformed or unknown id.
-- `GET /api/feed?postId=<id>&limit=20&cursor=<nextCursor>`: recommendations for one of your open posts, best fit first: listings for a request, requests for a listing. `{ "matches": [{ "post", "score", "distanceKm", "travelMinutes" }], "nextCursor" }`. Pass `nextCursor` back as `cursor`. `404` if the post doesn't exist, `403` if it isn't yours, `409` if it's closed.
+- `GET /api/feed?postId=<id>&limit=20&cursor=<nextCursor>`: recommendations for one of your open posts, best fit first: listings for a request, requests for a listing. `{ "matches": [{ "post", "score", "distanceKm", "travelMinutes" }], "travelMode", "travelTimesAvailable", "nextCursor" }`. Only the first page has travel times. `travelTimesAvailable` is `false` when OpenRouteService is not configured, fails or takes over 2 seconds; when it is `true`, a `null` `travelMinutes` means there is no route to that post. Pass `nextCursor` back as `cursor`. `404` if the post doesn't exist, `403` if it isn't yours, `409` if it's closed.
 
 The two browse routes and the recommendations take `limit` from 1 to 50 (default 20). For the two browse routes, pass the `nextCursor` you got back as `before` to get the next page, along with the same filters; it is `null` on the last page. All three take these optional filters, which can be combined:
 - `category`: one category, ignoring case, spacing and simple plurals.
@@ -169,7 +169,7 @@ The end-to-end tests seed their own data through test-only routes. They exist on
 ### Option 1: Run locally
 
 **Requirements:** 
-- [Node.js](https://nodejs.org/en/download/) 22+
+- [Node.js](https://nodejs.org/en/download/) 22
 - [npm](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm) 10+
 
 **Setup:** 
@@ -306,6 +306,8 @@ Run these from the project root.
 | Backend non-functional requirement tests | `./scripts/run-backend-nfr-tests.sh` |
 | Frontend end-to-end tests (needs an emulator or device with the app signed in) | `./scripts/run-frontend-e2e-tests.sh` |
 | Frontend non-functional requirement tests | None: both non-functional requirements are tested in the backend. `./scripts/run-frontend-nfr-tests.sh` and the empty `androidTest/.../nfr/` folder come from the course template. |
+
+On Windows, use the `.ps1` version of each script. The backend scripts need Node.js 22 and start a throwaway MongoDB on port 27018 with Docker; to use a MongoDB of your own instead, set `TEST_MONGODB_URI` before running them.
 
 Backend tests use Jest. Frontend tests use the Jetpack Compose testing APIs and UI Automator.
 
