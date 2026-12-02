@@ -234,7 +234,6 @@ class MainActivity : ComponentActivity() {
             innerPadding,
             readOnly = true,
             onBack = viewModel::closeOpenPost,
-            exactLocation = viewModel.openPostFromDeal,
             onMessage = target?.let {
                 {
                     messagesViewModel.clearOfferError()

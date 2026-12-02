@@ -65,6 +65,8 @@ import com.example.cpen321application.components.posts.viewmodel.PostViewModel
 import com.example.cpen321application.shared.view.LocationMap
 import com.example.cpen321application.shared.view.RemoteImage
 
+private val MAP_HEIGHT = 180.dp
+
 object PostDetailTags {
     const val MESSAGE = "post_detail_message"
     const val MAP = "post_detail_map"
@@ -73,8 +75,7 @@ object PostDetailTags {
 /**
  * readOnly shows another user's post (opened from the Feed) without the owner's actions.
  * onMessage, if set, offers to start a conversation about an open post.
- * exactLocation shows the address and a pin; otherwise only the approximate area is shown,
- * until the viewer has a deal for the post.
+ * Another user's post shows only its approximate area, unless it was opened from a deal.
  */
 @Composable
 fun PostDetailScreen(
@@ -85,9 +86,9 @@ fun PostDetailScreen(
     readOnly: Boolean = false,
     onBack: () -> Unit = { viewModel.selected = null },
     onMessage: (() -> Unit)? = null,
-    exactLocation: Boolean = !readOnly,
 ) {
     var confirmDelete by remember { mutableStateOf(false) }
+    val exactLocation = !readOnly || viewModel.openPostFromDeal
 
     Column(
         modifier = Modifier
@@ -212,7 +213,7 @@ private fun DetailSummary(detail: PostDetail, exactLocation: Boolean) {
             approximate = !exactLocation,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(180.dp)
+                .height(MAP_HEIGHT)
                 .clip(RoundedCornerShape(12.dp))
                 .testTag(PostDetailTags.MAP),
         )
