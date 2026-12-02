@@ -238,7 +238,7 @@ The IP must be in `subjectAltName` or Android rejects the certificate. Then set 
 2. In `frontend/app/src/main/res/xml/network_security_config.xml`, put `<PUBLIC_IP>` in the deployed-backend `<domain>`.
 3. Set `API_BASE_URL=https\://<PUBLIC_IP>\:3000` in `frontend/local.properties.example` and your own `frontend/local.properties`.
 
-`scripts/run-backend.sh` reads `ENABLE_HTTPS` from `backend/.env` and probes `https://localhost:<PORT>/health` when it is on.
+`scripts/run-backend.sh` checks `http://localhost:<PORT>/health`, so use it only with HTTPS off. On a server with `ENABLE_HTTPS=true`, start the backend with `docker compose up --build -d --wait` and check it with `curl -k https://localhost:3000/health`, as the deploy workflow does.
 
 ## Code structure
 
@@ -307,7 +307,7 @@ Run these from the project root.
 | Frontend end-to-end tests (needs an emulator or device with the app signed in) | `./scripts/run-frontend-e2e-tests.sh` |
 | Frontend non-functional requirement tests | None: both non-functional requirements are tested in the backend. `./scripts/run-frontend-nfr-tests.sh` and the empty `androidTest/.../nfr/` folder come from the course template. |
 
-On Windows, use the `.ps1` version of each script. The backend scripts need Node.js 22 and start a throwaway MongoDB on port 27018 with Docker; to use a MongoDB of your own instead, set `TEST_MONGODB_URI` before running them.
+On Windows, use the `.ps1` version of each script. The backend scripts need Node.js 22 and Docker: before the tests run, Jest starts a throwaway MongoDB on port 27018 (`backend/tests/globalSetup.ts`) and stops it afterwards. To use a MongoDB of your own instead, set `TEST_MONGODB_URI` before running them.
 
 Backend tests use Jest. Frontend tests use the Jetpack Compose testing APIs and UI Automator.
 

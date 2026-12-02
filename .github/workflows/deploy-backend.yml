@@ -46,7 +46,7 @@ jobs:
             *) echo "The ENABLE_E2E_ROUTES variable must be true or false." >&2; exit 1 ;;
           esac
           ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" \
-            "cd '${DEPLOY_PATH:-/opt/cpen321}' && git fetch origin main && git reset --hard origin/main && E2E='$ENABLE_E2E_ROUTES' ./scripts/set-e2e-routes.sh && ./scripts/run-backend.sh"
+            "cd '${DEPLOY_PATH:-/opt/cpen321}' && git fetch origin main && git reset --hard origin/main && E2E='$ENABLE_E2E_ROUTES' ./scripts/set-e2e-routes.sh && docker compose up --build -d --wait"
 
       # The certificate the app pins, so this check fails if the VM ever
       # serves a different one than the app trusts.
