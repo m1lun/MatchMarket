@@ -41,7 +41,7 @@
 | 2026-11-28 | 2 | Following TA feedback: saving a post or a message is now one transaction, so the mocked tests that expected a half-saved post or message after a 500 now expect nothing saved; the category tests read the saved post back; tests added for a description over 2,000 characters and more than 16 fields; the mocked feed tests check the routing service was called. |
 | 2026-11-28 | 2 | Following TA feedback, write tests that checked only the response now also read the saved post, option, conversation or message back from the database, and every mocked Google sign-in test checks that Google was called. |
 | 2026-11-28 | 4 | `managesPostFromItsDetailScreen` scrolls to the delete icon before tapping it, as it does for the other buttons, since the post's map can push the icon below the screen. |
-| 2026-12-02 | 2, 3 | Re-ran the back-end interface and NFR tests at the M3 code freeze, commit `6a60431`: 780 tests passed (118 with mocks, 662 without) and all 5 NFR tests passed. The coverage screenshots, the combined branch coverage (98.26%), `env.ts`'s branch coverage and the NFR timings are from that run, and the reason for `env.ts`'s coverage now says that its branch coverage depends on `backend/.env`. The five interface rows that linked to the old commit now link to the files, like the others. |
+| 2026-12-02 | 2, 3, 4 | Re-ran every test at the M3 code freeze, commit `6a60431`: the back-end interface tests (780 passed, 118 with mocks and 662 without), the 5 NFR tests, and the 78 front-end end-to-end tests against the deployed back-end, which all passed. Every end-to-end test log now comes from that one run. The coverage screenshots, the combined branch coverage (98.26%), `env.ts`'s branch coverage and the NFR timings are from that run, and the reason for `env.ts`'s coverage now says that its branch coverage depends on `backend/.env`. The five interface rows that linked to the old commit now link to the files, like the others. |
 
 ---
 
@@ -254,7 +254,7 @@ Tests:       5 passed, 5 total
    ```bash
    ./scripts/run-frontend-e2e-tests.sh        # Windows: scripts\run-frontend-e2e-tests.ps1
    ```
-   The script starts the back-end and the `Pixel_9` emulator (set `AVD_NAME=<name>` for another AVD), then builds and installs the app. When prompted, sign in inside the app on the emulator, wait for the main screen, and press Enter. The full suite takes about 10 minutes.
+   The script starts the back-end and the `Pixel_9` emulator (set `AVD_NAME=<name>` for another AVD), then builds and installs the app. When prompted, sign in inside the app on the emulator, wait for the main screen, and press Enter. The full suite takes about 15 minutes.
 4. The report is at `frontend/app/build/reports/androidTests/connected/debug/index.html`.
 
 **Against the deployed backend:** the deploy turns the test routes on for the VM by default, so the back-end needs no change. Set `API_BASE_URL` in `frontend/local.properties` to the VM's address and run the script as usual.
@@ -295,37 +295,41 @@ Tests:       5 passed, 5 total
 
   - **Test Logs:**
     ```
-    Pixel_9(AVD) - 16 (Android 16, API 36), 2026-10-21, ./scripts/run-frontend-e2e-tests.sh
-    Commit 4c7c9b8 (PR #60, merged into main)
+    Pixel_9(AVD) - 16 (Android 16, API 36), 2026-12-02, .\gradlew.bat connectedDebugAndroidTest (every test in e2e/), against the deployed back-end
+    Commit 6a60431 (main at the M3 code freeze): 78 tests, 78 passed, 0 failed, 0 skipped (815.4 s)
 
     com.example.cpen321application.e2e.CreatePostTest
-      rejectsMissingPrice[REQUEST]                     PASSED   7.97 s
-      rejectsAddressThatWasNotPicked[REQUEST]          PASSED   5.90 s
-      createsPostAndShowsItInMyPosts[REQUEST]          PASSED   6.34 s
-      showsErrorWhenServerIsUnreachable[REQUEST]       PASSED  11.81 s
-      rejectsMissingCategory[REQUEST]                  PASSED   5.53 s
-      limitsPhotosToTen[REQUEST]                       PASSED  10.39 s
-      createsPostWithOptionalFields[REQUEST]           PASSED  22.15 s
-      rejectsNegativePrice[REQUEST]                    PASSED   6.26 s
-      createsPostWithSeveralPhotos[REQUEST]            PASSED   8.34 s
-      photoIsRequiredOnlyOnListings[REQUEST]           PASSED   6.26 s
-      rejectsPhotoOverFiveMegabytes[REQUEST]           PASSED   9.27 s
-      rejectsMissingPrice[LISTING]                     PASSED   8.06 s
-      rejectsAddressThatWasNotPicked[LISTING]          PASSED   7.89 s
-      createsPostAndShowsItInMyPosts[LISTING]          PASSED   8.43 s
-      showsErrorWhenServerIsUnreachable[LISTING]       PASSED  12.35 s
-      rejectsMissingCategory[LISTING]                  PASSED   5.12 s
-      limitsPhotosToTen[LISTING]                       PASSED  10.30 s
-      createsPostWithOptionalFields[LISTING]           PASSED  24.19 s
-      rejectsNegativePrice[LISTING]                    PASSED   8.21 s
-      createsPostWithSeveralPhotos[LISTING]            PASSED   9.37 s
-      photoIsRequiredOnlyOnListings[LISTING]           PASSED   6.15 s
-      rejectsPhotoOverFiveMegabytes[LISTING]           PASSED   9.25 s
+      createsPostAndShowsItInMyPosts[LISTING]        PASSED   10.75 s
+      createsPostAndShowsItInMyPosts[REQUEST]        PASSED    9.78 s
+      createsPostWithOptionalFields[LISTING]         PASSED   16.15 s
+      createsPostWithOptionalFields[REQUEST]         PASSED   14.51 s
+      createsPostWithSeveralPhotos[LISTING]          PASSED   11.26 s
+      createsPostWithSeveralPhotos[REQUEST]          PASSED   13.82 s
+      limitsPhotosToTen[LISTING]                     PASSED   11.49 s
+      limitsPhotosToTen[REQUEST]                     PASSED   12.53 s
+      photoIsRequiredOnlyOnListings[LISTING]         PASSED    8.24 s
+      photoIsRequiredOnlyOnListings[REQUEST]         PASSED    8.22 s
+      rejectsAddressThatWasNotPicked[LISTING]        PASSED   11.25 s
+      rejectsAddressThatWasNotPicked[REQUEST]        PASSED    9.74 s
+      rejectsMissingCategory[LISTING]                PASSED    5.22 s
+      rejectsMissingCategory[REQUEST]                PASSED    6.04 s
+      rejectsMissingName[LISTING]                    PASSED   21.68 s
+      rejectsMissingName[REQUEST]                    PASSED   20.14 s
+      rejectsMissingPrice[LISTING]                   PASSED   11.55 s
+      rejectsMissingPrice[REQUEST]                   PASSED   30.23 s
+      rejectsNegativePrice[LISTING]                  PASSED   10.90 s
+      rejectsNegativePrice[REQUEST]                  PASSED    8.76 s
+      rejectsPhotoOverFiveMegabytes[LISTING]         PASSED   12.43 s
+      rejectsPhotoOverFiveMegabytes[REQUEST]         PASSED   12.42 s
+      showsErrorWhenServerIsUnreachable[LISTING]     PASSED   15.53 s
+      showsErrorWhenServerIsUnreachable[REQUEST]     PASSED   18.54 s
 
-    Finished 42 tests on Pixel_9(AVD) - 16: 42 passed, 0 failed, 0 skipped (550.4 s)
+    com.example.cpen321application.e2e.ManagePostsTest
+      showsErrorWhenPostsCannotLoad[LISTING]         PASSED    7.76 s
+      showsErrorWhenPostsCannotLoad[REQUEST]         PASSED    7.78 s
+
+    26 tests: 26 passed, 0 failed, 0 skipped (326.7 s)
     ```
-
-    The other 20 tests of this run are `ManagePostsTest`. Their log, from a later run, is under Edit post and Delete post below, including `showsErrorWhenPostsCannotLoad` for failure 2a.
 
 - **Edit post and Delete post** ([`ManagePostsTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/ManagePostsTest.kt), each test run once as `[REQUEST]` and once as `[LISTING]`). These use cases have no formal specification. Each test first creates a post through the form, as in Use Case 1 (category "e2e chair", price 150), unless noted.
 
@@ -344,32 +348,32 @@ Tests:       5 passed, 5 total
 
   - **Test Logs:**
     ```
-    Pixel_9(AVD) - 16 (Android 16, API 36), 2026-11-18, .\gradlew.bat connectedDebugAndroidTest (every test in e2e/)
-    main 3e448e4 (PR #230), run on its branch commit ae80bb6, which has the same code
+    Pixel_9(AVD) - 16 (Android 16, API 36), 2026-12-02, .\gradlew.bat connectedDebugAndroidTest (every test in e2e/), against the deployed back-end
+    Commit 6a60431 (main at the M3 code freeze): 78 tests, 78 passed, 0 failed, 0 skipped (815.4 s)
 
     com.example.cpen321application.e2e.ManagePostsTest
-      closesAndReopensPost[LISTING]                  PASSED   12.48 s
-      closesAndReopensPost[REQUEST]                  PASSED    9.29 s
-      deletesPost[LISTING]                           PASSED   12.47 s
-      deletesPost[REQUEST]                           PASSED    9.77 s
-      editsPost[LISTING]                             PASSED   12.92 s
-      editsPost[REQUEST]                             PASSED   19.81 s
-      keepsPostClosedWhenReopenFails[LISTING]        PASSED   16.70 s
-      keepsPostClosedWhenReopenFails[REQUEST]        PASSED   14.06 s
-      keepsPostWhenDeleteFails[LISTING]              PASSED   25.30 s
-      keepsPostWhenDeleteFails[REQUEST]              PASSED   23.36 s
-      keepsPostWhenEditCannotBeSaved[LISTING]        PASSED   26.42 s
-      keepsPostWhenEditCannotBeSaved[REQUEST]        PASSED   22.58 s
-      keepsPostWhenServerIsUnreachable[LISTING]      PASSED   25.14 s
-      keepsPostWhenServerIsUnreachable[REQUEST]      PASSED   23.17 s
-      managesPostFromItsDetailScreen[LISTING]        PASSED   23.14 s
-      managesPostFromItsDetailScreen[REQUEST]        PASSED   20.71 s
-      rejectsInvalidEditAndKeepsPost[LISTING]        PASSED   23.10 s
-      rejectsInvalidEditAndKeepsPost[REQUEST]        PASSED   20.02 s
-      showsErrorWhenPostsCannotLoad[LISTING]         PASSED    9.15 s
-      showsErrorWhenPostsCannotLoad[REQUEST]         PASSED    7.43 s
+      closesAndReopensPost[LISTING]                  PASSED   11.20 s
+      closesAndReopensPost[REQUEST]                  PASSED    8.69 s
+      deletesPost[LISTING]                           PASSED   10.55 s
+      deletesPost[REQUEST]                           PASSED    8.58 s
+      editsPost[LISTING]                             PASSED   12.17 s
+      editsPost[REQUEST]                             PASSED   19.89 s
+      keepsPostClosedWhenReopenFails[LISTING]        PASSED   14.15 s
+      keepsPostClosedWhenReopenFails[REQUEST]        PASSED   11.09 s
+      keepsPostWhenDeleteFails[LISTING]              PASSED   22.87 s
+      keepsPostWhenDeleteFails[REQUEST]              PASSED   22.11 s
+      keepsPostWhenEditCannotBeSaved[LISTING]        PASSED   24.78 s
+      keepsPostWhenEditCannotBeSaved[REQUEST]        PASSED   21.68 s
+      keepsPostWhenServerIsUnreachable[LISTING]      PASSED   23.25 s
+      keepsPostWhenServerIsUnreachable[REQUEST]      PASSED   20.62 s
+      managesPostFromItsDetailScreen[LISTING]        PASSED   22.03 s
+      managesPostFromItsDetailScreen[REQUEST]        PASSED   19.93 s
+      rejectsInvalidEditAndKeepsPost[LISTING]        PASSED   21.00 s
+      rejectsInvalidEditAndKeepsPost[REQUEST]        PASSED   18.56 s
+      showsErrorWhenPostsCannotLoad[LISTING]         PASSED    7.76 s
+      showsErrorWhenPostsCannotLoad[REQUEST]         PASSED    7.78 s
 
-    20 tests: 20 passed, 0 failed, 0 skipped (357.0 s)
+    20 tests: 20 passed, 0 failed, 0 skipped (328.7 s)
     ```
 
 - **Use Case 2: Rate a Deal** ([`RateDealTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/RateDealTest.kt)). Each test starts with a deal seeded through `POST /api/e2e/deals` (Section 2), in which the tester sold the made-up "E2E Buyer" the request "E2E desk" for $45, and which the tester has not rated.
@@ -396,17 +400,17 @@ Tests:       5 passed, 5 total
 
   - **Test Logs:**
     ```
-    Pixel_9(AVD) - 16 (Android 16, API 36), 2026-11-18, .\gradlew.bat connectedDebugAndroidTest (every test in e2e/)
-    main 3e448e4 (PR #230), run on its branch commit ae80bb6, which has the same code
+    Pixel_9(AVD) - 16 (Android 16, API 36), 2026-12-02, .\gradlew.bat connectedDebugAndroidTest (every test in e2e/), against the deployed back-end
+    Commit 6a60431 (main at the M3 code freeze): 78 tests, 78 passed, 0 failed, 0 skipped (815.4 s)
 
     com.example.cpen321application.e2e.RateDealTest
-      keepsRatingUnsavedWhenServerIsUnreachable      PASSED    7.95 s
-      ratesDeal                                      PASSED    3.61 s
-      rejectsSecondRatingFromAnotherDevice           PASSED    4.39 s
-      showsErrorWhenDealsCannotLoad                  PASSED   15.13 s
-      submitDisabledWithoutStars                     PASSED    3.66 s
+      keepsRatingUnsavedWhenServerIsUnreachable      PASSED    6.58 s
+      ratesDeal                                      PASSED    7.07 s
+      rejectsSecondRatingFromAnotherDevice           PASSED    3.55 s
+      showsErrorWhenDealsCannotLoad                  PASSED    5.12 s
+      submitDisabledWithoutStars                     PASSED    3.31 s
 
-    5 tests: 5 passed, 0 failed, 0 skipped (34.7 s)
+    5 tests: 5 passed, 0 failed, 0 skipped (25.6 s)
     ```
 
 - **Edit a rating** ([`EditRatingTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/EditRatingTest.kt)). This use case has no formal specification. Each test starts with the seeded deal, rated 4 stars with the comment "Smooth deal" through the API.
@@ -418,14 +422,14 @@ Tests:       5 passed, 5 total
 
   - **Test Logs:**
     ```
-    Pixel_9(AVD) - 16 (Android 16, API 36), 2026-11-18, .\gradlew.bat connectedDebugAndroidTest (every test in e2e/)
-    main 3e448e4 (PR #230), run on its branch commit ae80bb6, which has the same code
+    Pixel_9(AVD) - 16 (Android 16, API 36), 2026-12-02, .\gradlew.bat connectedDebugAndroidTest (every test in e2e/), against the deployed back-end
+    Commit 6a60431 (main at the M3 code freeze): 78 tests, 78 passed, 0 failed, 0 skipped (815.4 s)
 
     com.example.cpen321application.e2e.EditRatingTest
-      editsRating                                    PASSED    3.75 s
-      keepsRatingWhenEditCannotBeSaved               PASSED    9.40 s
+      editsRating                                    PASSED    4.00 s
+      keepsRatingWhenEditCannotBeSaved               PASSED    8.66 s
 
-    2 tests: 2 passed, 0 failed, 0 skipped (13.2 s)
+    2 tests: 2 passed, 0 failed, 0 skipped (12.7 s)
     ```
 
 - **View deals** ([`ViewDealsTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/ViewDealsTest.kt)). This use case has no formal specification. Each test starts with the seeded deal.
@@ -439,14 +443,16 @@ Tests:       5 passed, 5 total
 
   - **Test Logs:**
     ```
-    Pixel_9(AVD) - 16 (Android 16, API 36), 2026-11-18, .\gradlew.bat connectedDebugAndroidTest (every test in e2e/)
-    main 3e448e4 (PR #230), run on its branch commit ae80bb6, which has the same code
+    Pixel_9(AVD) - 16 (Android 16, API 36), 2026-12-02, .\gradlew.bat connectedDebugAndroidTest (every test in e2e/), against the deployed back-end
+    Commit 6a60431 (main at the M3 code freeze): 78 tests, 78 passed, 0 failed, 0 skipped (815.4 s)
 
     com.example.cpen321application.e2e.ViewDealsTest
-      opensRequestOfDeal                             PASSED    2.33 s
-      showsDeal                                      PASSED    2.00 s
+      opensRequestOfDeal                             PASSED    2.16 s
+      opensRequestWithExactLocation                  PASSED    3.24 s
+      showsDeal                                      PASSED    1.67 s
+      showsDealLocation                              PASSED    1.65 s
 
-    2 tests: 2 passed, 0 failed, 0 skipped (4.3 s)
+    4 tests: 4 passed, 0 failed, 0 skipped (8.7 s)
     ```
 
 - **Use Case 4: Send a Message** ([`SendMessageTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/SendMessageTest.kt)). Each test starts with a conversation with the E2E Seller about "E2E lamp", holding one message from them, "Message 1". Steps 7, 7a and 8 are about the user who receives the message, so in those tests the signed-in tester receives it and the E2E Seller sends it, after waiting two seconds for the app's live connection.
@@ -476,23 +482,23 @@ Tests:       5 passed, 5 total
 
   - **Test Logs:**
     ```
-    Pixel_9(AVD) - 16 (Android 16, API 36), 2026-11-26, .\gradlew.bat connectedDebugAndroidTest (SendMessageTest, StartConversationTest, SendProposalTest, RespondToProposalTest)
-    Branch feat/live-inbox, the commit that adds the live updates tests
+    Pixel_9(AVD) - 16 (Android 16, API 36), 2026-12-02, .\gradlew.bat connectedDebugAndroidTest (every test in e2e/), against the deployed back-end
+    Commit 6a60431 (main at the M3 code freeze): 78 tests, 78 passed, 0 failed, 0 skipped (815.4 s)
 
     com.example.cpen321application.e2e.SendMessageTest
-      bannerOpensConversation                        PASSED   6.41 s
-      catchesUpAfterReconnecting                     PASSED   6.96 s
-      keepsMessageWhenSendFails                      PASSED   8.63 s
-      loadsEarlierMessages                           PASSED   5.38 s
-      marksMessageUnreadOnAnotherTab                 PASSED   6.69 s
-      sendDisabledForBlankMessage                    PASSED   4.15 s
-      sendsMessage                                   PASSED   5.51 s
-      showsErrorWhenConversationsCannotLoad          PASSED  15.50 s
-      showsErrorWhenMessagesCannotLoad               PASSED   9.89 s
-      showsOtherUsersMessageLive                     PASSED  12.72 s
-      updatesInboxLive                               PASSED   5.47 s
+      bannerOpensConversation                        PASSED    4.81 s
+      catchesUpAfterReconnecting                     PASSED    8.82 s
+      keepsMessageWhenSendFails                      PASSED    6.09 s
+      loadsEarlierMessages                           PASSED    3.72 s
+      marksMessageUnreadOnAnotherTab                 PASSED    4.91 s
+      sendDisabledForBlankMessage                    PASSED    2.85 s
+      sendsMessage                                   PASSED    3.50 s
+      showsErrorWhenConversationsCannotLoad          PASSED    4.95 s
+      showsErrorWhenMessagesCannotLoad               PASSED    5.17 s
+      showsOtherUsersMessageLive                     PASSED    4.91 s
+      updatesInboxLive                               PASSED    4.67 s
 
-    11 tests: 11 passed, 0 failed, 0 skipped (87.3 s)
+    11 tests: 11 passed, 0 failed, 0 skipped (54.4 s)
     ```
 
 - **Start a conversation** ([`StartConversationTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/StartConversationTest.kt)). This use case has no formal specification. Each test starts with the E2E Seller's open listing "E2E lamp" at $30 and no conversation about it.
@@ -505,15 +511,15 @@ Tests:       5 passed, 5 total
 
   - **Test Logs:**
     ```
-    Pixel_9(AVD) - 16 (Android 16, API 36), 2026-11-26, .\gradlew.bat connectedDebugAndroidTest (SendMessageTest, StartConversationTest, SendProposalTest, RespondToProposalTest)
-    Branch feat/live-inbox, the commit that adds the live updates tests
+    Pixel_9(AVD) - 16 (Android 16, API 36), 2026-12-02, .\gradlew.bat connectedDebugAndroidTest (every test in e2e/), against the deployed back-end
+    Commit 6a60431 (main at the M3 code freeze): 78 tests, 78 passed, 0 failed, 0 skipped (815.4 s)
 
     com.example.cpen321application.e2e.StartConversationTest
-      keepsProposalWhenServerIsUnreachable           PASSED   8.15 s
-      proposeDisabledForInvalidPrice                 PASSED   6.40 s
-      startsConversationWithProposal                 PASSED   6.66 s
+      keepsProposalWhenServerIsUnreachable           PASSED    6.16 s
+      proposeDisabledForInvalidPrice                 PASSED    3.39 s
+      startsConversationWithProposal                 PASSED    4.58 s
 
-    3 tests: 3 passed, 0 failed, 0 skipped (21.2 s)
+    3 tests: 3 passed, 0 failed, 0 skipped (14.1 s)
     ```
 
 - **Send a proposal** ([`SendProposalTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/SendProposalTest.kt)). This use case has no formal specification. Each test starts with a conversation with the E2E Seller and no proposal yet.
@@ -527,16 +533,16 @@ Tests:       5 passed, 5 total
 
   - **Test Logs:**
     ```
-    Pixel_9(AVD) - 16 (Android 16, API 36), 2026-11-26, .\gradlew.bat connectedDebugAndroidTest (SendMessageTest, StartConversationTest, SendProposalTest, RespondToProposalTest)
-    Branch feat/live-inbox, the commit that adds the live updates tests
+    Pixel_9(AVD) - 16 (Android 16, API 36), 2026-12-02, .\gradlew.bat connectedDebugAndroidTest (every test in e2e/), against the deployed back-end
+    Commit 6a60431 (main at the M3 code freeze): 78 tests, 78 passed, 0 failed, 0 skipped (815.4 s)
 
     com.example.cpen321application.e2e.SendProposalTest
-      keepsProposalWhenServerIsUnreachable           PASSED  11.08 s
-      proposeDisabledForInvalidPrice                 PASSED   5.62 s
-      proposesPrice                                  PASSED   7.01 s
-      showsDeclineLiveAndAllowsProposingAgain        PASSED  10.02 s
+      keepsProposalWhenServerIsUnreachable           PASSED    6.74 s
+      proposeDisabledForInvalidPrice                 PASSED    3.89 s
+      proposesPrice                                  PASSED    3.80 s
+      showsDeclineLiveAndAllowsProposingAgain        PASSED    3.97 s
 
-    4 tests: 4 passed, 0 failed, 0 skipped (33.7 s)
+    4 tests: 4 passed, 0 failed, 0 skipped (18.4 s)
     ```
 
 - **Respond to a proposal**, including recording the deal when it is accepted ([`RespondToProposalTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/RespondToProposalTest.kt)). This use case has no formal specification. Each test starts with a conversation in which the E2E Seller proposed $25 with the note "Final price", and opens it to check that "They proposed $25.00" and the note are shown.
@@ -551,15 +557,15 @@ Tests:       5 passed, 5 total
 
   - **Test Logs:**
     ```
-    Pixel_9(AVD) - 16 (Android 16, API 36), 2026-11-26, .\gradlew.bat connectedDebugAndroidTest (SendMessageTest, StartConversationTest, SendProposalTest, RespondToProposalTest)
-    Branch feat/live-inbox, the commit that adds the live updates tests
+    Pixel_9(AVD) - 16 (Android 16, API 36), 2026-12-02, .\gradlew.bat connectedDebugAndroidTest (every test in e2e/), against the deployed back-end
+    Commit 6a60431 (main at the M3 code freeze): 78 tests, 78 passed, 0 failed, 0 skipped (815.4 s)
 
     com.example.cpen321application.e2e.RespondToProposalTest
-      acceptsProposalAndCreatesDeal                  PASSED   5.78 s
-      declinesProposal                               PASSED   4.40 s
-      keepsProposalPendingWhenAcceptFails            PASSED  15.17 s
-      keepsProposalPendingWhenDeclineFails           PASSED   8.25 s
-      showsErrorWhenAlreadyAnsweredOnAnotherDevice   PASSED   4.64 s
+      acceptsProposalAndCreatesDeal                  PASSED    2.76 s
+      declinesProposal                               PASSED    3.31 s
+      keepsProposalPendingWhenAcceptFails            PASSED   15.10 s
+      keepsProposalPendingWhenDeclineFails           PASSED   14.39 s
+      showsErrorWhenAlreadyAnsweredOnAnotherDevice   PASSED    2.95 s
 
-    5 tests: 5 passed, 0 failed, 0 skipped (38.2 s)
+    5 tests: 5 passed, 0 failed, 0 skipped (38.5 s)
     ```
