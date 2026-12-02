@@ -61,6 +61,23 @@ if (-not (Test-Path (Join-Path $BackendDir 'node_modules'))) {
     }
 }
 
+# Uses TEST_MONGODB_URI if set; otherwise starts docker-compose.test.yml and stops it on exit.
+$TestCompose = Join-Path $Root 'docker-compose.test.yml'
+$StartedMongo = $false
+if ($env:TEST_MONGODB_URI) {
+    Info "Using MongoDB at $($env:TEST_MONGODB_URI)"
+}
+else {
+    if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
+        Die "Docker not found. Install it, or start a MongoDB and set TEST_MONGODB_URI."
+    }
+    Info "Starting a throwaway MongoDB (docker-compose.test.yml)..."
+    docker compose -f $TestCompose up -d --wait
+    if ($LASTEXITCODE -ne 0) { Die "Could not start the test MongoDB." }
+    $StartedMongo = $true
+    $env:TEST_MONGODB_URI = 'mongodb://127.0.0.1:27018/?directConnection=true'
+}
+
 Info "Running backend NFR tests (tests/nfr/) ..."
 Push-Location $BackendDir
 try {
@@ -69,6 +86,7 @@ try {
 }
 finally {
     Pop-Location
+    if ($StartedMongo) { docker compose -f $TestCompose down | Out-Null }
 }
 
 Write-Host ""
