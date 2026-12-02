@@ -41,6 +41,7 @@
 | 2026-11-28 | 2 | Following TA feedback: saving a post or a message is now one transaction, so the mocked tests that expected a half-saved post or message after a 500 now expect nothing saved; the category tests read the saved post back; tests added for a description over 2,000 characters and more than 16 fields; the mocked feed tests check the routing service was called. |
 | 2026-11-28 | 2 | Following TA feedback, write tests that checked only the response now also read the saved post, option, conversation or message back from the database, and every mocked Google sign-in test checks that Google was called. |
 | 2026-11-28 | 4 | `managesPostFromItsDetailScreen` scrolls to the delete icon before tapping it, as it does for the other buttons, since the post's map can push the icon below the screen. |
+| 2026-12-02 | 4 | The app and tests are now signed with the committed course key, so the end-to-end tests can sign in on any machine, including a TA's. |
 
 ---
 
@@ -253,7 +254,7 @@ Tests:       5 passed, 5 total
    ```bash
    ./scripts/run-frontend-e2e-tests.sh        # Windows: scripts\run-frontend-e2e-tests.ps1
    ```
-   The script starts the back-end and the `Pixel_9` emulator (set `AVD_NAME=<name>` for another AVD), then builds and installs the app. When prompted, sign in inside the app on the emulator, wait for the main screen, and press Enter. The full suite takes about 10 minutes.
+   The script starts the back-end and the `Pixel_9` emulator (set `AVD_NAME=<name>` for another AVD), then builds and installs the app. The app and the tests are signed with the committed course key (README, Frontend Setup step 6), so Google sign-in works without registering your own key. When prompted, sign in inside the app on the emulator, wait for the main screen, and press Enter. The full suite takes about 10 minutes.
 4. The report is at `frontend/app/build/reports/androidTests/connected/debug/index.html`.
 
 **Against the deployed backend:** the deploy turns the test routes on for the VM by default, so the back-end needs no change. Set `API_BASE_URL` in `frontend/local.properties` to the VM's address and run the script as usual.

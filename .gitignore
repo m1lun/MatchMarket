@@ -40,6 +40,8 @@ render.experimental.xml
 # Keystore files
 *.jks
 *.keystore
+# Course-only signing key, shared so every build passes Google sign-in.
+!frontend/app/course.keystore
 
 # Google Services (e.g. APIs or Firebase)
 google-services.json

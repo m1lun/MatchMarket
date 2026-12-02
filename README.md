@@ -36,9 +36,9 @@ Install the following before the frontend or backend setup steps:
    - `API_BASE_URL`: backend URL baked into the APK. The example file points at the deployed backend, `https\://34.168.1.92\:3000` (colons are escaped in properties files). To run against a backend on your own machine, use `http://10.0.2.2:3000` for the emulator (`10.0.2.2` is the host machine). For a physical device on the same Wi-Fi, use `http://<your-lan-ip>:3000` and add that IP as a `<domain>` in the local-development block of `frontend/app/src/main/res/xml/network_security_config.xml` (plain HTTP is blocked for every other host).
    - `GOOGLE_CLIENT_ID`: the **Web** OAuth client ID from Google Cloud Console. Must be the same value as `GOOGLE_CLIENT_ID` in `backend/.env`.
    - `MAPS_API_KEY`: the key for the **Maps SDK for Android**, given in the submission's DevelopmentInfo (it is not in the repository). Without it the post and deal maps stay blank. If they stay blank with a key, check that the emulator can look up hostnames; starting it with `emulator -avd Pixel_9 -dns-server 8.8.8.8` fixes a broken emulator DNS.
-6. **Google sign-in**: the SHA-1 of the key that signs the APK must be registered on an **Android** OAuth client (package `com.example.matchmarket`) in the same Google Cloud project as the Web client. Both debug and release builds are signed with `~/.android/debug.keystore` by default; print its SHA-1 with:
+6. **Google sign-in**: the SHA-1 of the key that signs the APK must be registered on an **Android** OAuth client (package `com.example.matchmarket`) in the same Google Cloud project as the Web client. Both debug and release builds are signed with the course key committed at `frontend/app/course.keystore`, whose SHA-1 is already registered, so sign-in works on any machine with no setup. It is a course-only key, never used for anything else. Print its SHA-1 with:
    ```bash
-   keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android | grep SHA1
+   keytool -list -v -keystore frontend/app/course.keystore -alias course -storepass android | grep SHA1
    ```
    The emulator also needs a Google account (Settings → Passwords & accounts); the app offers to open that screen if there is none.
 
@@ -46,7 +46,7 @@ Install the following before the frontend or backend setup steps:
 ### Build and Run
 
 - **Debug build**: Click the green play button in the toolbar, to compile the code, package a debug APK, and install it on the connected device or running emulator. Alternatively, from the project root, run `./scripts/run-frontend.sh`.
-- **Release build**: from `frontend/`, run `./gradlew assembleRelease` (`.\gradlew.bat assembleRelease` on Windows). The APK is `frontend/app/build/outputs/apk/release/app-release.apk`; install it with `adb install` or by dragging it onto the emulator. It is signed with `~/.android/debug.keystore` unless `RELEASE_KEYSTORE`, `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD` are set in `frontend/local.properties`. Whichever key signs it, its SHA-1 must be registered as in step 6, or Google sign-in fails.
+- **Release build**: from `frontend/`, run `./gradlew assembleRelease` (`.\gradlew.bat assembleRelease` on Windows). The APK is `frontend/app/build/outputs/apk/release/app-release.apk`; install it with `adb install` or by dragging it onto the emulator. It is signed with `frontend/app/course.keystore` unless `RELEASE_KEYSTORE`, `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD` are set in `frontend/local.properties`. Whichever key signs it, its SHA-1 must be registered as in step 6, or Google sign-in fails.
 
 
 ### Backend Configuration

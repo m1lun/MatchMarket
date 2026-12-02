@@ -50,22 +50,25 @@ android {
     }
 
     // Google sign-in only works when the APK's signing-key SHA-1 is registered
-    // on the Android OAuth client. Signing release with the debug keystore keeps
-    // that one registered SHA-1 valid for both build types. Point
-    // RELEASE_KEYSTORE at a real key in local.properties to use that instead.
+    // on the Android OAuth client. Signing both build types with the committed
+    // course keystore keeps that one registered SHA-1 valid on every machine,
+    // including the debug build the E2E tests use. Point RELEASE_KEYSTORE at
+    // another key in local.properties to use that instead.
     signingConfigs {
-        create("release") {
-            val debugKeystore = "${System.getProperty("user.home")}/.android/debug.keystore"
-            storeFile = file(localProperty("RELEASE_KEYSTORE", debugKeystore))
+        create("course") {
+            storeFile = file(localProperty("RELEASE_KEYSTORE", "course.keystore"))
             storePassword = localProperty("RELEASE_STORE_PASSWORD", "android")
-            keyAlias = localProperty("RELEASE_KEY_ALIAS", "androiddebugkey")
+            keyAlias = localProperty("RELEASE_KEY_ALIAS", "course")
             keyPassword = localProperty("RELEASE_KEY_PASSWORD", "android")
         }
     }
 
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("course")
+        }
         release {
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.getByName("course")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
