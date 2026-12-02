@@ -66,6 +66,7 @@
 | 2026-11-28 | 4.1 | `POST /api/auth/google` refuses a Google account with no email (401), instead of saving a user with an empty email. |
 | 2026-11-28 | 4.1 | Matching's `satisfies` no longer checks the category itself, since the feed only passes candidates in the post's category. |
 | 2026-11-28 | 4.6 | Following TA feedback, saving a post with its category, field values and custom fields, and saving a message with the conversation's last message, each run in one MongoDB transaction, so a failure saves nothing; the Create Post and Send Message sequence diagrams show it. |
+| 2026-12-01 | 4.6 | The Rate a Deal sequence diagram shows the deal cards' maps: for each deal whose other user's post has a location, the app draws a Google map with a pin through the Google Maps interfaces in Section 4.3, as the Create Post and Filter Feed diagrams show the Android Geocoder. |
 
 ---
 
@@ -691,6 +692,7 @@ sequenceDiagram
     participant UA as Users
     participant P as Posts
     participant DB as MongoDB
+    participant GM as Google Maps
     Note over U,FE: Precondition: the user is signed in and has a deal
     U->>FE: Open the Deals tab
     activate FE
@@ -745,7 +747,16 @@ sequenceDiagram
     alt 2a. no response: the network or server is unavailable
         FE--)U: "Could not reach the server. Check your connection." and "Retry"
     else 200 {deals, nextCursor}
-        FE--)U: show the deals, newest first, with "Rate" on each deal the user has not rated and "Edit" on the others
+        loop each deal whose other user's post has a location
+            FE->>GM: void getMapAsync(OnMapReadyCallback callback)
+            activate GM
+            GM--)FE: onMapReady(GoogleMap map)
+            FE->>GM: Marker addMarker(MarkerOptions options)
+            GM--)FE: Marker
+            FE->>GM: void moveCamera(CameraUpdate update)
+            deactivate GM
+        end
+        FE--)U: show the deals, newest first, with "Rate" on each deal the user has not rated and "Edit" on the others,<br/>and the other user's post on a map with a pin and its address
     end
     deactivate FE
     U->>FE: Tap "Rate" on a deal
