@@ -41,6 +41,8 @@
 | 2026-11-28 | 2 | Following TA feedback: saving a post or a message is now one transaction, so the mocked tests that expected a half-saved post or message after a 500 now expect nothing saved; the category tests read the saved post back; tests added for a description over 2,000 characters and more than 16 fields; the mocked feed tests check the routing service was called. |
 | 2026-11-28 | 2 | Following TA feedback, write tests that checked only the response now also read the saved post, option, conversation or message back from the database, and every mocked Google sign-in test checks that Google was called. |
 | 2026-11-28 | 4 | `managesPostFromItsDetailScreen` scrolls to the delete icon before tapping it, as it does for the other buttons, since the post's map can push the icon below the screen. |
+| 2026-12-02 | 2, 3, 4 | Re-ran every test at the M3 code freeze, commit `6a60431`: the back-end interface tests (780 passed, 118 with mocks and 662 without), the 5 NFR tests, and the 78 front-end end-to-end tests against the deployed back-end, which all passed. Every end-to-end test log now comes from that one run. The coverage screenshots, the combined branch coverage (98.26%), `env.ts`'s branch coverage and the NFR timings are from that run, and the reason for `env.ts`'s coverage now says that its branch coverage depends on `backend/.env`. The five interface rows that linked to the old commit now link to the files, like the others. |
+| 2026-12-02 | 2 | The backend test scripts are back to the course template versions. Jest now starts and stops the throwaway test MongoDB itself (`backend/tests/globalSetup.ts`), so the scripts, CI and `npm test` all still get one. |
 | 2026-12-02 | 4 | The app and tests are now signed with the committed course key, so the end-to-end tests can sign in on any machine, including a TA's. |
 
 ---
@@ -53,11 +55,11 @@
 
 | **Interface** | **Describe Group Location, No Mocks** | **Describe Group Location, With Mocks** | **Mocked Components** |
 | ------------- | ------------------------------------- | --------------------------------------- | --------------------- |
-| **GET /api/deals** | [`tests/no-mock/getDeals.test.ts#L95`](https://github.com/m1lun/MatchMarket/blob/b474b3485e9c68d9fc969316362691dcc93a3de3/backend/tests/no-mock/getDeals.test.ts#L95) | [`tests/mock/getDeals.test.ts#L45`](https://github.com/m1lun/MatchMarket/blob/b474b3485e9c68d9fc969316362691dcc93a3de3/backend/tests/mock/getDeals.test.ts#L45) | Deals DB, Ratings DB, Reputations DB, Users DB, Listings DB, Requests DB |
-| **POST /api/deals/:id/ratings** | [`tests/no-mock/ratings.test.ts#L260`](https://github.com/m1lun/MatchMarket/blob/b474b3485e9c68d9fc969316362691dcc93a3de3/backend/tests/no-mock/ratings.test.ts#L260) | [`tests/mock/ratings.test.ts#L81`](https://github.com/m1lun/MatchMarket/blob/b474b3485e9c68d9fc969316362691dcc93a3de3/backend/tests/mock/ratings.test.ts#L81) | Deals DB, Ratings DB, Reputations DB |
-| **PUT /api/deals/:id/ratings** | [`tests/no-mock/ratings.test.ts#L348`](https://github.com/m1lun/MatchMarket/blob/b474b3485e9c68d9fc969316362691dcc93a3de3/backend/tests/no-mock/ratings.test.ts#L348) | [`tests/mock/ratings.test.ts#L116`](https://github.com/m1lun/MatchMarket/blob/b474b3485e9c68d9fc969316362691dcc93a3de3/backend/tests/mock/ratings.test.ts#L116) | Deals DB, Ratings DB, Reputations DB |
-| **GET /api/feed/listings/:id** | [`tests/no-mock/dealPost.test.ts#L97`](https://github.com/m1lun/MatchMarket/blob/b474b3485e9c68d9fc969316362691dcc93a3de3/backend/tests/no-mock/dealPost.test.ts#L97) | [`tests/mock/dealPost.test.ts#L34`](https://github.com/m1lun/MatchMarket/blob/b474b3485e9c68d9fc969316362691dcc93a3de3/backend/tests/mock/dealPost.test.ts#L34) | Listings DB |
-| **GET /api/feed/requests/:id** | [`tests/no-mock/dealPost.test.ts#L102`](https://github.com/m1lun/MatchMarket/blob/b474b3485e9c68d9fc969316362691dcc93a3de3/backend/tests/no-mock/dealPost.test.ts#L102) | [`tests/mock/dealPost.test.ts#L54`](https://github.com/m1lun/MatchMarket/blob/b474b3485e9c68d9fc969316362691dcc93a3de3/backend/tests/mock/dealPost.test.ts#L54) | Requests DB |
+| **GET /api/deals** | [`tests/no-mock/getDeals.test.ts#L95`](../backend/tests/no-mock/getDeals.test.ts#L95) | [`tests/mock/getDeals.test.ts#L45`](../backend/tests/mock/getDeals.test.ts#L45) | Deals DB, Ratings DB, Reputations DB, Users DB, Listings DB, Requests DB |
+| **POST /api/deals/:id/ratings** | [`tests/no-mock/ratings.test.ts#L260`](../backend/tests/no-mock/ratings.test.ts#L260) | [`tests/mock/ratings.test.ts#L81`](../backend/tests/mock/ratings.test.ts#L81) | Deals DB, Ratings DB, Reputations DB |
+| **PUT /api/deals/:id/ratings** | [`tests/no-mock/ratings.test.ts#L348`](../backend/tests/no-mock/ratings.test.ts#L348) | [`tests/mock/ratings.test.ts#L116`](../backend/tests/mock/ratings.test.ts#L116) | Deals DB, Ratings DB, Reputations DB |
+| **GET /api/feed/listings/:id** | [`tests/no-mock/dealPost.test.ts#L97`](../backend/tests/no-mock/dealPost.test.ts#L97) | [`tests/mock/dealPost.test.ts#L34`](../backend/tests/mock/dealPost.test.ts#L34) | Listings DB |
+| **GET /api/feed/requests/:id** | [`tests/no-mock/dealPost.test.ts#L102`](../backend/tests/no-mock/dealPost.test.ts#L102) | [`tests/mock/dealPost.test.ts#L54`](../backend/tests/mock/dealPost.test.ts#L54) | Requests DB |
 | **POST /api/conversations** | [`tests/no-mock/conversations.test.ts#L53`](../backend/tests/no-mock/conversations.test.ts#L53), test posts in [`tests/no-mock/e2eIsolation.test.ts#L112`](../backend/tests/no-mock/e2eIsolation.test.ts#L112) | [`tests/mock/conversations.test.ts#L40`](../backend/tests/mock/conversations.test.ts#L40) | Listings DB, Requests DB, Conversations DB |
 | **GET /api/conversations** | [`tests/no-mock/conversations.test.ts#L250`](../backend/tests/no-mock/conversations.test.ts#L250) | [`tests/mock/conversations.test.ts#L65`](../backend/tests/mock/conversations.test.ts#L65) | Conversations DB, Users DB, Listings DB |
 | **GET /api/conversations/:id/messages** | [`tests/no-mock/conversations.test.ts#L356`](../backend/tests/no-mock/conversations.test.ts#L356) | [`tests/mock/conversations.test.ts#L86`](../backend/tests/mock/conversations.test.ts#L86) | Conversations DB, Messages DB |
@@ -113,7 +115,7 @@ The mocked tests use `jest.spyOn` to make one dependency fail at a time: a store
 
 #### 2.1.2. Commit Hash Where Tests Run
 
-`b474b3485e9c68d9fc969316362691dcc93a3de3`
+`6a60431f57a53fe5b4440511ab66cf655256a3c4`
 
 #### 2.1.3. Explanation on How to Run the Tests
 
@@ -123,7 +125,7 @@ The mocked tests use `jest.spyOn` to make one dependency fail at a time: a store
      ```
      git clone https://github.com/m1lun/MatchMarket.git
      cd MatchMarket
-     git checkout b474b3485e9c68d9fc969316362691dcc93a3de3
+     git checkout 6a60431f57a53fe5b4440511ab66cf655256a3c4
      ```
 
 2. **Install the Tools**:
@@ -147,7 +149,7 @@ The mocked tests use `jest.spyOn` to make one dependency fail at a time: a store
      ```
      On Windows, run `scripts\run-backend-interface-tests.ps1`.
 
-The script starts a throwaway MongoDB on port 27018 and runs the tests three times: `tests/mock/`, `tests/no-mock/`, then both together. It writes each coverage report to `backend/coverage/mock/`, `backend/coverage/no-mock/` and `backend/coverage/interface/`, and removes the database when it finishes.
+Before the tests run, Jest starts a throwaway MongoDB on port 27018 with Docker (`backend/tests/globalSetup.ts`), unless `TEST_MONGODB_URI` is set or one is already running. The script runs the tests three times: `tests/mock/`, `tests/no-mock/`, then both together. It writes each coverage report to `backend/coverage/mock/`, `backend/coverage/no-mock/` and `backend/coverage/interface/`, and removes the database when it finishes.
 
 **Known issue on macOS:** `tests/no-mock/postName.test.ts` and `tests/no-mock/health.test.ts` use `request(app)`, which listens on all addresses. macOS can give that server a port another program already holds on `127.0.0.1`, such as Android Studio, so a request occasionally gets an unexpected response and the script stops. If this happens, run the script again. Every other test file binds to `127.0.0.1` through `tests/helpers/testApp.ts` to avoid it.
 
@@ -171,12 +173,12 @@ These are the Jest reports for every back-end file at the commit above: 780 test
 
 **Reasons for coverage below 100%:**
 
-Combined, the tests reach 98.32% of statements, 98.37% of branches, 98.39% of functions and 98.27% of lines; every file not listed below is at 100%. The 30 uncovered statements are start-up code, which runs once before the server accepts requests. The interface tests call the app through Supertest without starting a server, so they cannot reach it. Every deployment runs it, so it is not unreachable code.
+Combined, the tests reach 98.32% of statements, 98.26% of branches, 98.39% of functions and 98.27% of lines; every file not listed below is at 100%. The 30 uncovered statements are start-up code, which runs once before the server accepts requests. The interface tests call the app through Supertest without starting a server, so they cannot reach it. Every deployment runs it, so it is not unreachable code.
 
 | **File** | **Statements** | **Branches** | **Uncovered** | **Why the interface tests cannot reach it** |
 | -------- | -------------- | ------------ | ------------- | ------------------------------------------- |
 | `index.ts` | 0% | 0% | The whole file | The server's entry point: it connects to MongoDB, runs the start-up data steps, starts the HTTP or HTTPS server and closes it on SIGINT/SIGTERM. The tests never start a real server; running this file would open a real port and connect to the configured database. |
-| `shared/config/env.ts` | 80% | 68.96% | Lines 10, 16, 34, 46, and the defaults on lines 5, 43, 62 and 66 | Reads the environment once when the server starts. The tests always supply a valid configuration (`tests/setup.ts`), so the four errors that stop a misconfigured server (an invalid `PORT`, a missing `MONGODB_URI`, no `GOOGLE_CLIENT_ID`, a `JWT_SECRET` under 32 characters) and the defaults for unset optional variables never run. A request cannot change the configuration. |
+| `shared/config/env.ts` | 80% | 65.51% | Lines 10, 16, 34 and 46, and one side of the branches for `PORT`, `JWT_SECRET`, `MONGODB_DB` and `ORS_API_KEY` on lines 5, 43, 62 and 66 | Reads the environment once when the server starts. The tests always supply a valid configuration (`tests/setup.ts`), so the four errors that stop a misconfigured server (an invalid `PORT`, a missing `MONGODB_URI`, no `GOOGLE_CLIENT_ID`, a `JWT_SECRET` under 32 characters) never run. The file also reads `backend/.env`, so each of those variables takes either its set or its unset branch, depending on that file: in this run, `PORT` and `JWT_SECRET` were set and `MONGODB_DB` and `ORS_API_KEY` were not. On another machine the branch percentage of this file can differ slightly. A request cannot change the configuration. |
 | `shared/store/mongoHelpers.ts` | 95% | 80% | Line 34 | `applySchema` updates the validator of a collection that already exists, which happens when the server restarts on an existing database. It runs only while the store opens at start-up, and each test file starts with a new, empty database so that tests stay independent, so the collections never exist yet. |
 
 ---
@@ -197,16 +199,16 @@ Run the NFR tests with `./scripts/run-backend-nfr-tests.sh`.
 **NFR 1:** the test saves 1,000 of another user's open chair listings, all meeting the hard requirements of my chair request, with varied prices, conditions, places, brands and colours, so every one is scored on each request. The request has a hard maximum price and soft preferences for condition, brand and colour. Without an OpenRouteService key, as NFR 1 excludes the travel-time lookup, it first asks for the last page (`cursor=980`) and checks that it holds 20 matches and no next cursor, which shows that all 1,000 candidates met the hard requirements and were ranked. It then sends one warm-up request and 100 `GET /api/feed?postId=<id>` requests one after another through Supertest, timing each from sending the request to receiving the whole response. It checks that each returns 20 matches and the next cursor, takes the 95th percentile of the 100 response times, and checks that it is under 1 second. It logs the measured times:
 
 ```
-NFR 1: 100 requests, 1000 candidates: p50 40.9 ms, p95 51.5 ms, max 78.7 ms, mean 41.7 ms (limit 1000 ms at p95)
+NFR 1: 100 requests, 1000 candidates: p50 48.9 ms, p95 81.7 ms, max 107.9 ms, mean 55.0 ms (limit 1000 ms at p95)
 ```
 
 **NFR 2:** the test uses the same workload as NFR 1, 1,000 open listings that all match my request, so the feed does its full ranking work while the routing service is failing. For each way OpenRouteService can fail, it first gets the feed with a working routing service (mocked), then replaces it with the failure and times one `GET /api/feed` request. For a service that never answers, it checks that the feed abandons the routing request after `ROUTING_TIMEOUT_MS` (2 seconds), so the time is at least 2 seconds, and still answers in under 3 seconds. For a service that is rate-limited (429), fails (500) or refuses the connection, it checks that the feed answers in under 3 seconds without waiting for the timeout. In every case it checks that the feed returns the same 20 matches in the same ranked order as with a working routing service, in order of score, each with `travelMinutes` null, and with `travelTimesAvailable` false, which the app shows as "Travel time unavailable". It also checks that each feed asks the routing service once, for the 20 results on the first page only.
 
 ```
-NFR 2: routing service never answers, 1000 candidates: feed answered in 2042 ms (limit 3000 ms)
-NFR 2: routing service is rate-limited (429), 1000 candidates: feed answered in 31 ms (limit 3000 ms)
-NFR 2: routing service fails (500), 1000 candidates: feed answered in 54 ms (limit 3000 ms)
-NFR 2: routing service is unreachable, 1000 candidates: feed answered in 34 ms (limit 3000 ms)
+NFR 2: routing service never answers, 1000 candidates: feed answered in 2091 ms (limit 3000 ms)
+NFR 2: routing service is rate-limited (429), 1000 candidates: feed answered in 76 ms (limit 3000 ms)
+NFR 2: routing service fails (500), 1000 candidates: feed answered in 76 ms (limit 3000 ms)
+NFR 2: routing service is unreachable, 1000 candidates: feed answered in 73 ms (limit 3000 ms)
 ```
 
 Output of `./scripts/run-backend-nfr-tests.sh`:
@@ -254,7 +256,7 @@ Tests:       5 passed, 5 total
    ```bash
    ./scripts/run-frontend-e2e-tests.sh        # Windows: scripts\run-frontend-e2e-tests.ps1
    ```
-   The script starts the back-end and the `Pixel_9` emulator (set `AVD_NAME=<name>` for another AVD), then builds and installs the app. The app and the tests are signed with the committed course key (README, Frontend Setup step 6), so Google sign-in works without registering your own key. When prompted, sign in inside the app on the emulator, wait for the main screen, and press Enter. The full suite takes about 10 minutes.
+   The script starts the back-end and the `Pixel_9` emulator (set `AVD_NAME=<name>` for another AVD), then builds and installs the app. The app and the tests are signed with the committed course key (README, Frontend Setup step 6), so Google sign-in works without registering your own key. When prompted, sign in inside the app on the emulator, wait for the main screen, and press Enter. The full suite takes about 15 minutes.
 4. The report is at `frontend/app/build/reports/androidTests/connected/debug/index.html`.
 
 **Against the deployed backend:** the deploy turns the test routes on for the VM by default, so the back-end needs no change. Set `API_BASE_URL` in `frontend/local.properties` to the VM's address and run the script as usual.
@@ -295,37 +297,41 @@ Tests:       5 passed, 5 total
 
   - **Test Logs:**
     ```
-    Pixel_9(AVD) - 16 (Android 16, API 36), 2026-10-21, ./scripts/run-frontend-e2e-tests.sh
-    Commit 4c7c9b8 (PR #60, merged into main)
+    Pixel_9(AVD) - 16 (Android 16, API 36), 2026-12-02, .\gradlew.bat connectedDebugAndroidTest (every test in e2e/), against the deployed back-end
+    Commit 6a60431 (main at the M3 code freeze): 78 tests, 78 passed, 0 failed, 0 skipped (815.4 s)
 
     com.example.cpen321application.e2e.CreatePostTest
-      rejectsMissingPrice[REQUEST]                     PASSED   7.97 s
-      rejectsAddressThatWasNotPicked[REQUEST]          PASSED   5.90 s
-      createsPostAndShowsItInMyPosts[REQUEST]          PASSED   6.34 s
-      showsErrorWhenServerIsUnreachable[REQUEST]       PASSED  11.81 s
-      rejectsMissingCategory[REQUEST]                  PASSED   5.53 s
-      limitsPhotosToTen[REQUEST]                       PASSED  10.39 s
-      createsPostWithOptionalFields[REQUEST]           PASSED  22.15 s
-      rejectsNegativePrice[REQUEST]                    PASSED   6.26 s
-      createsPostWithSeveralPhotos[REQUEST]            PASSED   8.34 s
-      photoIsRequiredOnlyOnListings[REQUEST]           PASSED   6.26 s
-      rejectsPhotoOverFiveMegabytes[REQUEST]           PASSED   9.27 s
-      rejectsMissingPrice[LISTING]                     PASSED   8.06 s
-      rejectsAddressThatWasNotPicked[LISTING]          PASSED   7.89 s
-      createsPostAndShowsItInMyPosts[LISTING]          PASSED   8.43 s
-      showsErrorWhenServerIsUnreachable[LISTING]       PASSED  12.35 s
-      rejectsMissingCategory[LISTING]                  PASSED   5.12 s
-      limitsPhotosToTen[LISTING]                       PASSED  10.30 s
-      createsPostWithOptionalFields[LISTING]           PASSED  24.19 s
-      rejectsNegativePrice[LISTING]                    PASSED   8.21 s
-      createsPostWithSeveralPhotos[LISTING]            PASSED   9.37 s
-      photoIsRequiredOnlyOnListings[LISTING]           PASSED   6.15 s
-      rejectsPhotoOverFiveMegabytes[LISTING]           PASSED   9.25 s
+      createsPostAndShowsItInMyPosts[LISTING]        PASSED   10.75 s
+      createsPostAndShowsItInMyPosts[REQUEST]        PASSED    9.78 s
+      createsPostWithOptionalFields[LISTING]         PASSED   16.15 s
+      createsPostWithOptionalFields[REQUEST]         PASSED   14.51 s
+      createsPostWithSeveralPhotos[LISTING]          PASSED   11.26 s
+      createsPostWithSeveralPhotos[REQUEST]          PASSED   13.82 s
+      limitsPhotosToTen[LISTING]                     PASSED   11.49 s
+      limitsPhotosToTen[REQUEST]                     PASSED   12.53 s
+      photoIsRequiredOnlyOnListings[LISTING]         PASSED    8.24 s
+      photoIsRequiredOnlyOnListings[REQUEST]         PASSED    8.22 s
+      rejectsAddressThatWasNotPicked[LISTING]        PASSED   11.25 s
+      rejectsAddressThatWasNotPicked[REQUEST]        PASSED    9.74 s
+      rejectsMissingCategory[LISTING]                PASSED    5.22 s
+      rejectsMissingCategory[REQUEST]                PASSED    6.04 s
+      rejectsMissingName[LISTING]                    PASSED   21.68 s
+      rejectsMissingName[REQUEST]                    PASSED   20.14 s
+      rejectsMissingPrice[LISTING]                   PASSED   11.55 s
+      rejectsMissingPrice[REQUEST]                   PASSED   30.23 s
+      rejectsNegativePrice[LISTING]                  PASSED   10.90 s
+      rejectsNegativePrice[REQUEST]                  PASSED    8.76 s
+      rejectsPhotoOverFiveMegabytes[LISTING]         PASSED   12.43 s
+      rejectsPhotoOverFiveMegabytes[REQUEST]         PASSED   12.42 s
+      showsErrorWhenServerIsUnreachable[LISTING]     PASSED   15.53 s
+      showsErrorWhenServerIsUnreachable[REQUEST]     PASSED   18.54 s
 
-    Finished 42 tests on Pixel_9(AVD) - 16: 42 passed, 0 failed, 0 skipped (550.4 s)
+    com.example.cpen321application.e2e.ManagePostsTest
+      showsErrorWhenPostsCannotLoad[LISTING]         PASSED    7.76 s
+      showsErrorWhenPostsCannotLoad[REQUEST]         PASSED    7.78 s
+
+    26 tests: 26 passed, 0 failed, 0 skipped (326.7 s)
     ```
-
-    The other 20 tests of this run are `ManagePostsTest`. Their log, from a later run, is under Edit post and Delete post below, including `showsErrorWhenPostsCannotLoad` for failure 2a.
 
 - **Edit post and Delete post** ([`ManagePostsTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/ManagePostsTest.kt), each test run once as `[REQUEST]` and once as `[LISTING]`). These use cases have no formal specification. Each test first creates a post through the form, as in Use Case 1 (category "e2e chair", price 150), unless noted.
 
@@ -344,32 +350,32 @@ Tests:       5 passed, 5 total
 
   - **Test Logs:**
     ```
-    Pixel_9(AVD) - 16 (Android 16, API 36), 2026-11-18, .\gradlew.bat connectedDebugAndroidTest (every test in e2e/)
-    main 3e448e4 (PR #230), run on its branch commit ae80bb6, which has the same code
+    Pixel_9(AVD) - 16 (Android 16, API 36), 2026-12-02, .\gradlew.bat connectedDebugAndroidTest (every test in e2e/), against the deployed back-end
+    Commit 6a60431 (main at the M3 code freeze): 78 tests, 78 passed, 0 failed, 0 skipped (815.4 s)
 
     com.example.cpen321application.e2e.ManagePostsTest
-      closesAndReopensPost[LISTING]                  PASSED   12.48 s
-      closesAndReopensPost[REQUEST]                  PASSED    9.29 s
-      deletesPost[LISTING]                           PASSED   12.47 s
-      deletesPost[REQUEST]                           PASSED    9.77 s
-      editsPost[LISTING]                             PASSED   12.92 s
-      editsPost[REQUEST]                             PASSED   19.81 s
-      keepsPostClosedWhenReopenFails[LISTING]        PASSED   16.70 s
-      keepsPostClosedWhenReopenFails[REQUEST]        PASSED   14.06 s
-      keepsPostWhenDeleteFails[LISTING]              PASSED   25.30 s
-      keepsPostWhenDeleteFails[REQUEST]              PASSED   23.36 s
-      keepsPostWhenEditCannotBeSaved[LISTING]        PASSED   26.42 s
-      keepsPostWhenEditCannotBeSaved[REQUEST]        PASSED   22.58 s
-      keepsPostWhenServerIsUnreachable[LISTING]      PASSED   25.14 s
-      keepsPostWhenServerIsUnreachable[REQUEST]      PASSED   23.17 s
-      managesPostFromItsDetailScreen[LISTING]        PASSED   23.14 s
-      managesPostFromItsDetailScreen[REQUEST]        PASSED   20.71 s
-      rejectsInvalidEditAndKeepsPost[LISTING]        PASSED   23.10 s
-      rejectsInvalidEditAndKeepsPost[REQUEST]        PASSED   20.02 s
-      showsErrorWhenPostsCannotLoad[LISTING]         PASSED    9.15 s
-      showsErrorWhenPostsCannotLoad[REQUEST]         PASSED    7.43 s
+      closesAndReopensPost[LISTING]                  PASSED   11.20 s
+      closesAndReopensPost[REQUEST]                  PASSED    8.69 s
+      deletesPost[LISTING]                           PASSED   10.55 s
+      deletesPost[REQUEST]                           PASSED    8.58 s
+      editsPost[LISTING]                             PASSED   12.17 s
+      editsPost[REQUEST]                             PASSED   19.89 s
+      keepsPostClosedWhenReopenFails[LISTING]        PASSED   14.15 s
+      keepsPostClosedWhenReopenFails[REQUEST]        PASSED   11.09 s
+      keepsPostWhenDeleteFails[LISTING]              PASSED   22.87 s
+      keepsPostWhenDeleteFails[REQUEST]              PASSED   22.11 s
+      keepsPostWhenEditCannotBeSaved[LISTING]        PASSED   24.78 s
+      keepsPostWhenEditCannotBeSaved[REQUEST]        PASSED   21.68 s
+      keepsPostWhenServerIsUnreachable[LISTING]      PASSED   23.25 s
+      keepsPostWhenServerIsUnreachable[REQUEST]      PASSED   20.62 s
+      managesPostFromItsDetailScreen[LISTING]        PASSED   22.03 s
+      managesPostFromItsDetailScreen[REQUEST]        PASSED   19.93 s
+      rejectsInvalidEditAndKeepsPost[LISTING]        PASSED   21.00 s
+      rejectsInvalidEditAndKeepsPost[REQUEST]        PASSED   18.56 s
+      showsErrorWhenPostsCannotLoad[LISTING]         PASSED    7.76 s
+      showsErrorWhenPostsCannotLoad[REQUEST]         PASSED    7.78 s
 
-    20 tests: 20 passed, 0 failed, 0 skipped (357.0 s)
+    20 tests: 20 passed, 0 failed, 0 skipped (328.7 s)
     ```
 
 - **Use Case 2: Rate a Deal** ([`RateDealTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/RateDealTest.kt)). Each test starts with a deal seeded through `POST /api/e2e/deals` (Section 2), in which the tester sold the made-up "E2E Buyer" the request "E2E desk" for $45, and which the tester has not rated.
@@ -396,17 +402,17 @@ Tests:       5 passed, 5 total
 
   - **Test Logs:**
     ```
-    Pixel_9(AVD) - 16 (Android 16, API 36), 2026-11-18, .\gradlew.bat connectedDebugAndroidTest (every test in e2e/)
-    main 3e448e4 (PR #230), run on its branch commit ae80bb6, which has the same code
+    Pixel_9(AVD) - 16 (Android 16, API 36), 2026-12-02, .\gradlew.bat connectedDebugAndroidTest (every test in e2e/), against the deployed back-end
+    Commit 6a60431 (main at the M3 code freeze): 78 tests, 78 passed, 0 failed, 0 skipped (815.4 s)
 
     com.example.cpen321application.e2e.RateDealTest
-      keepsRatingUnsavedWhenServerIsUnreachable      PASSED    7.95 s
-      ratesDeal                                      PASSED    3.61 s
-      rejectsSecondRatingFromAnotherDevice           PASSED    4.39 s
-      showsErrorWhenDealsCannotLoad                  PASSED   15.13 s
-      submitDisabledWithoutStars                     PASSED    3.66 s
+      keepsRatingUnsavedWhenServerIsUnreachable      PASSED    6.58 s
+      ratesDeal                                      PASSED    7.07 s
+      rejectsSecondRatingFromAnotherDevice           PASSED    3.55 s
+      showsErrorWhenDealsCannotLoad                  PASSED    5.12 s
+      submitDisabledWithoutStars                     PASSED    3.31 s
 
-    5 tests: 5 passed, 0 failed, 0 skipped (34.7 s)
+    5 tests: 5 passed, 0 failed, 0 skipped (25.6 s)
     ```
 
 - **Edit a rating** ([`EditRatingTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/EditRatingTest.kt)). This use case has no formal specification. Each test starts with the seeded deal, rated 4 stars with the comment "Smooth deal" through the API.
@@ -418,14 +424,14 @@ Tests:       5 passed, 5 total
 
   - **Test Logs:**
     ```
-    Pixel_9(AVD) - 16 (Android 16, API 36), 2026-11-18, .\gradlew.bat connectedDebugAndroidTest (every test in e2e/)
-    main 3e448e4 (PR #230), run on its branch commit ae80bb6, which has the same code
+    Pixel_9(AVD) - 16 (Android 16, API 36), 2026-12-02, .\gradlew.bat connectedDebugAndroidTest (every test in e2e/), against the deployed back-end
+    Commit 6a60431 (main at the M3 code freeze): 78 tests, 78 passed, 0 failed, 0 skipped (815.4 s)
 
     com.example.cpen321application.e2e.EditRatingTest
-      editsRating                                    PASSED    3.75 s
-      keepsRatingWhenEditCannotBeSaved               PASSED    9.40 s
+      editsRating                                    PASSED    4.00 s
+      keepsRatingWhenEditCannotBeSaved               PASSED    8.66 s
 
-    2 tests: 2 passed, 0 failed, 0 skipped (13.2 s)
+    2 tests: 2 passed, 0 failed, 0 skipped (12.7 s)
     ```
 
 - **View deals** ([`ViewDealsTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/ViewDealsTest.kt)). This use case has no formal specification. Each test starts with the seeded deal.
@@ -439,14 +445,16 @@ Tests:       5 passed, 5 total
 
   - **Test Logs:**
     ```
-    Pixel_9(AVD) - 16 (Android 16, API 36), 2026-11-18, .\gradlew.bat connectedDebugAndroidTest (every test in e2e/)
-    main 3e448e4 (PR #230), run on its branch commit ae80bb6, which has the same code
+    Pixel_9(AVD) - 16 (Android 16, API 36), 2026-12-02, .\gradlew.bat connectedDebugAndroidTest (every test in e2e/), against the deployed back-end
+    Commit 6a60431 (main at the M3 code freeze): 78 tests, 78 passed, 0 failed, 0 skipped (815.4 s)
 
     com.example.cpen321application.e2e.ViewDealsTest
-      opensRequestOfDeal                             PASSED    2.33 s
-      showsDeal                                      PASSED    2.00 s
+      opensRequestOfDeal                             PASSED    2.16 s
+      opensRequestWithExactLocation                  PASSED    3.24 s
+      showsDeal                                      PASSED    1.67 s
+      showsDealLocation                              PASSED    1.65 s
 
-    2 tests: 2 passed, 0 failed, 0 skipped (4.3 s)
+    4 tests: 4 passed, 0 failed, 0 skipped (8.7 s)
     ```
 
 - **Use Case 4: Send a Message** ([`SendMessageTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/SendMessageTest.kt)). Each test starts with a conversation with the E2E Seller about "E2E lamp", holding one message from them, "Message 1". Steps 7, 7a and 8 are about the user who receives the message, so in those tests the signed-in tester receives it and the E2E Seller sends it, after waiting two seconds for the app's live connection.
@@ -476,23 +484,23 @@ Tests:       5 passed, 5 total
 
   - **Test Logs:**
     ```
-    Pixel_9(AVD) - 16 (Android 16, API 36), 2026-11-26, .\gradlew.bat connectedDebugAndroidTest (SendMessageTest, StartConversationTest, SendProposalTest, RespondToProposalTest)
-    Branch feat/live-inbox, the commit that adds the live updates tests
+    Pixel_9(AVD) - 16 (Android 16, API 36), 2026-12-02, .\gradlew.bat connectedDebugAndroidTest (every test in e2e/), against the deployed back-end
+    Commit 6a60431 (main at the M3 code freeze): 78 tests, 78 passed, 0 failed, 0 skipped (815.4 s)
 
     com.example.cpen321application.e2e.SendMessageTest
-      bannerOpensConversation                        PASSED   6.41 s
-      catchesUpAfterReconnecting                     PASSED   6.96 s
-      keepsMessageWhenSendFails                      PASSED   8.63 s
-      loadsEarlierMessages                           PASSED   5.38 s
-      marksMessageUnreadOnAnotherTab                 PASSED   6.69 s
-      sendDisabledForBlankMessage                    PASSED   4.15 s
-      sendsMessage                                   PASSED   5.51 s
-      showsErrorWhenConversationsCannotLoad          PASSED  15.50 s
-      showsErrorWhenMessagesCannotLoad               PASSED   9.89 s
-      showsOtherUsersMessageLive                     PASSED  12.72 s
-      updatesInboxLive                               PASSED   5.47 s
+      bannerOpensConversation                        PASSED    4.81 s
+      catchesUpAfterReconnecting                     PASSED    8.82 s
+      keepsMessageWhenSendFails                      PASSED    6.09 s
+      loadsEarlierMessages                           PASSED    3.72 s
+      marksMessageUnreadOnAnotherTab                 PASSED    4.91 s
+      sendDisabledForBlankMessage                    PASSED    2.85 s
+      sendsMessage                                   PASSED    3.50 s
+      showsErrorWhenConversationsCannotLoad          PASSED    4.95 s
+      showsErrorWhenMessagesCannotLoad               PASSED    5.17 s
+      showsOtherUsersMessageLive                     PASSED    4.91 s
+      updatesInboxLive                               PASSED    4.67 s
 
-    11 tests: 11 passed, 0 failed, 0 skipped (87.3 s)
+    11 tests: 11 passed, 0 failed, 0 skipped (54.4 s)
     ```
 
 - **Start a conversation** ([`StartConversationTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/StartConversationTest.kt)). This use case has no formal specification. Each test starts with the E2E Seller's open listing "E2E lamp" at $30 and no conversation about it.
@@ -505,15 +513,15 @@ Tests:       5 passed, 5 total
 
   - **Test Logs:**
     ```
-    Pixel_9(AVD) - 16 (Android 16, API 36), 2026-11-26, .\gradlew.bat connectedDebugAndroidTest (SendMessageTest, StartConversationTest, SendProposalTest, RespondToProposalTest)
-    Branch feat/live-inbox, the commit that adds the live updates tests
+    Pixel_9(AVD) - 16 (Android 16, API 36), 2026-12-02, .\gradlew.bat connectedDebugAndroidTest (every test in e2e/), against the deployed back-end
+    Commit 6a60431 (main at the M3 code freeze): 78 tests, 78 passed, 0 failed, 0 skipped (815.4 s)
 
     com.example.cpen321application.e2e.StartConversationTest
-      keepsProposalWhenServerIsUnreachable           PASSED   8.15 s
-      proposeDisabledForInvalidPrice                 PASSED   6.40 s
-      startsConversationWithProposal                 PASSED   6.66 s
+      keepsProposalWhenServerIsUnreachable           PASSED    6.16 s
+      proposeDisabledForInvalidPrice                 PASSED    3.39 s
+      startsConversationWithProposal                 PASSED    4.58 s
 
-    3 tests: 3 passed, 0 failed, 0 skipped (21.2 s)
+    3 tests: 3 passed, 0 failed, 0 skipped (14.1 s)
     ```
 
 - **Send a proposal** ([`SendProposalTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/SendProposalTest.kt)). This use case has no formal specification. Each test starts with a conversation with the E2E Seller and no proposal yet.
@@ -527,16 +535,16 @@ Tests:       5 passed, 5 total
 
   - **Test Logs:**
     ```
-    Pixel_9(AVD) - 16 (Android 16, API 36), 2026-11-26, .\gradlew.bat connectedDebugAndroidTest (SendMessageTest, StartConversationTest, SendProposalTest, RespondToProposalTest)
-    Branch feat/live-inbox, the commit that adds the live updates tests
+    Pixel_9(AVD) - 16 (Android 16, API 36), 2026-12-02, .\gradlew.bat connectedDebugAndroidTest (every test in e2e/), against the deployed back-end
+    Commit 6a60431 (main at the M3 code freeze): 78 tests, 78 passed, 0 failed, 0 skipped (815.4 s)
 
     com.example.cpen321application.e2e.SendProposalTest
-      keepsProposalWhenServerIsUnreachable           PASSED  11.08 s
-      proposeDisabledForInvalidPrice                 PASSED   5.62 s
-      proposesPrice                                  PASSED   7.01 s
-      showsDeclineLiveAndAllowsProposingAgain        PASSED  10.02 s
+      keepsProposalWhenServerIsUnreachable           PASSED    6.74 s
+      proposeDisabledForInvalidPrice                 PASSED    3.89 s
+      proposesPrice                                  PASSED    3.80 s
+      showsDeclineLiveAndAllowsProposingAgain        PASSED    3.97 s
 
-    4 tests: 4 passed, 0 failed, 0 skipped (33.7 s)
+    4 tests: 4 passed, 0 failed, 0 skipped (18.4 s)
     ```
 
 - **Respond to a proposal**, including recording the deal when it is accepted ([`RespondToProposalTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/RespondToProposalTest.kt)). This use case has no formal specification. Each test starts with a conversation in which the E2E Seller proposed $25 with the note "Final price", and opens it to check that "They proposed $25.00" and the note are shown.
@@ -551,15 +559,15 @@ Tests:       5 passed, 5 total
 
   - **Test Logs:**
     ```
-    Pixel_9(AVD) - 16 (Android 16, API 36), 2026-11-26, .\gradlew.bat connectedDebugAndroidTest (SendMessageTest, StartConversationTest, SendProposalTest, RespondToProposalTest)
-    Branch feat/live-inbox, the commit that adds the live updates tests
+    Pixel_9(AVD) - 16 (Android 16, API 36), 2026-12-02, .\gradlew.bat connectedDebugAndroidTest (every test in e2e/), against the deployed back-end
+    Commit 6a60431 (main at the M3 code freeze): 78 tests, 78 passed, 0 failed, 0 skipped (815.4 s)
 
     com.example.cpen321application.e2e.RespondToProposalTest
-      acceptsProposalAndCreatesDeal                  PASSED   5.78 s
-      declinesProposal                               PASSED   4.40 s
-      keepsProposalPendingWhenAcceptFails            PASSED  15.17 s
-      keepsProposalPendingWhenDeclineFails           PASSED   8.25 s
-      showsErrorWhenAlreadyAnsweredOnAnotherDevice   PASSED   4.64 s
+      acceptsProposalAndCreatesDeal                  PASSED    2.76 s
+      declinesProposal                               PASSED    3.31 s
+      keepsProposalPendingWhenAcceptFails            PASSED   15.10 s
+      keepsProposalPendingWhenDeclineFails           PASSED   14.39 s
+      showsErrorWhenAlreadyAnsweredOnAnotherDevice   PASSED    2.95 s
 
-    5 tests: 5 passed, 0 failed, 0 skipped (38.2 s)
+    5 tests: 5 passed, 0 failed, 0 skipped (38.5 s)
     ```
