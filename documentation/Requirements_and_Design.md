@@ -68,6 +68,7 @@
 | 2026-11-28 | 4.6 | Following TA feedback, saving a post with its category, field values and custom fields, and saving a message with the conversation's last message, each run in one MongoDB transaction, so a failure saves nothing; the Create Post and Send Message sequence diagrams show it. |
 | 2026-12-01 | 4.6 | The Rate a Deal sequence diagram shows the deal cards' maps: for each deal whose other user's post has a location, the app draws a Google map with a pin through the Google Maps interfaces in Section 4.3, as the Create Post and Filter Feed diagrams show the Android Geocoder. |
 | 2026-12-02 | 4.7 | NFR 1's measured time now comes from the run at the M3 code freeze: 95% of feed requests return within about 80 ms. |
+| 2026-12-02 | 3.2, 3.3 | Added Google Maps as an external actor, which the maps added on 2026-11-27 call: the use case diagram connects it to View a post, View deals and Rate a deal, whose deal cards show the maps. |
 
 ---
 
@@ -96,13 +97,14 @@ Authentication is a baseline requirement of the app rather than a feature: users
 
 ### **3.2. Use Case Diagram**
 
-![Use case diagram](images/UseCaseCP3.drawio.png)
+![Use case diagram](images/M3-UseCase.drawio.png)
 
 ### **3.3. Actors Description**
 
 1. **User**: A person signed in with Google. Every account can buy and sell: it posts requests (as a buyer) and listings (as a seller), gets recommendations for them, messages other users, makes deals and rates them. Buying and selling use the same use cases, so there is one actor.
 2. **Google Sign-In** (external): Verifies the user's identity at sign-in.
 3. **OpenRouteService** (external): Computes travel times between the user's post and recommended posts.
+4. **Google Maps** (external): Draws the maps of where posts are: an approximate area on another user's post, and a pin with the address on a deal.
 
 ### **3.4. Use Case Description**
 
