@@ -68,7 +68,7 @@
 | 2026-11-28 | 4.6 | Following TA feedback, saving a post with its category, field values and custom fields, and saving a message with the conversation's last message, each run in one MongoDB transaction, so a failure saves nothing; the Create Post and Send Message sequence diagrams show it. |
 | 2026-12-01 | 4.6 | The Rate a Deal sequence diagram shows the deal cards' maps: for each deal whose other user's post has a location, the app draws a Google map with a pin through the Google Maps interfaces in Section 4.3, as the Create Post and Filter Feed diagrams show the Android Geocoder. |
 | 2026-12-02 | 4.7 | NFR 1's measured time now comes from the run at the M3 code freeze: 95% of feed requests return within about 80 ms. |
-| 2026-12-02 | 3.2, 3.3 | Added Google Maps as an external actor, which the maps added on 2026-11-27 call: the use case diagram connects it to View a post, View deals and Rate a deal, whose deal cards show the maps. |
+| 2026-12-02 | 3.2, 3.3 | Added Google Maps as an external actor, which the maps added on 2026-11-27 call: the use case diagram connects it to View a post and View deals, the two use cases that show the maps. |
 
 ---
 
@@ -97,7 +97,7 @@ Authentication is a baseline requirement of the app rather than a feature: users
 
 ### **3.2. Use Case Diagram**
 
-![Use case diagram](images/M3-UseCase.drawio.png)
+![Use case diagram](images/M3-UseCaseFinal.drawio.png)
 
 ### **3.3. Actors Description**
 
