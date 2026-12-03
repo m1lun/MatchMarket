@@ -42,6 +42,7 @@
 | 2026-11-28 | 2 | Following TA feedback, write tests that checked only the response now also read the saved post, option, conversation or message back from the database, and every mocked Google sign-in test checks that Google was called. |
 | 2026-11-28 | 4 | `managesPostFromItsDetailScreen` scrolls to the delete icon before tapping it, as it does for the other buttons, since the post's map can push the icon below the screen. |
 | 2026-12-02 | 2, 3, 4 | Re-ran every test at the M3 code freeze, commit `6a60431`: the back-end interface tests (780 passed, 118 with mocks and 662 without), the 5 NFR tests, and the 78 front-end end-to-end tests against the deployed back-end, which all passed. Every end-to-end test log now comes from that one run. The coverage screenshots, the combined branch coverage (98.26%), `env.ts`'s branch coverage and the NFR timings are from that run, and the reason for `env.ts`'s coverage now says that its branch coverage depends on `backend/.env`. The five interface rows that linked to the old commit now link to the files, like the others. |
+| 2026-12-02 | 2 | The backend test scripts are back to the course template versions. Jest now starts and stops the throwaway test MongoDB itself (`backend/tests/globalSetup.ts`), so the scripts, CI and `npm test` all still get one. |
 
 ---
 
@@ -147,7 +148,7 @@ The mocked tests use `jest.spyOn` to make one dependency fail at a time: a store
      ```
      On Windows, run `scripts\run-backend-interface-tests.ps1`.
 
-The script starts a throwaway MongoDB on port 27018 and runs the tests three times: `tests/mock/`, `tests/no-mock/`, then both together. It writes each coverage report to `backend/coverage/mock/`, `backend/coverage/no-mock/` and `backend/coverage/interface/`, and removes the database when it finishes.
+Before the tests run, Jest starts a throwaway MongoDB on port 27018 with Docker (`backend/tests/globalSetup.ts`), unless `TEST_MONGODB_URI` is set or one is already running. The script runs the tests three times: `tests/mock/`, `tests/no-mock/`, then both together. It writes each coverage report to `backend/coverage/mock/`, `backend/coverage/no-mock/` and `backend/coverage/interface/`, and removes the database when it finishes.
 
 **Known issue on macOS:** `tests/no-mock/postName.test.ts` and `tests/no-mock/health.test.ts` use `request(app)`, which listens on all addresses. macOS can give that server a port another program already holds on `127.0.0.1`, such as Android Studio, so a request occasionally gets an unexpected response and the script stops. If this happens, run the script again. Every other test file binds to `127.0.0.1` through `tests/helpers/testApp.ts` to avoid it.
 

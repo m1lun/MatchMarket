@@ -27,9 +27,8 @@ export async function createTestStore(): Promise<TestStore> {
   } catch (cause) {
     await client.close();
     throw new Error(
-      `MongoDB is not reachable at ${TEST_MONGODB_URI}. Run the tests with ` +
-        'scripts/run-backend-interface-tests.sh, or start one with: ' +
-        'docker compose -f docker-compose.test.yml up -d --wait',
+      `MongoDB is not reachable at ${TEST_MONGODB_URI}. Start Docker so the tests can start ` +
+        'one themselves, or start one with: docker compose -f docker-compose.test.yml up -d --wait',
       { cause }
     );
   }
