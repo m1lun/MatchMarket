@@ -20,6 +20,7 @@ Evidence checked: 19 November 2026, Vancouver time.
 | 2026-11-25 | 3.3 | Recorded the M3 code restructuring: the back end (PR #242) and the app (MVVM) are organised by component, then by layer, and the README documents the structure. The `DealsModel`/`DealModels` and screens-in-`ui` findings are fixed. |
 | 2026-11-26 | 3.3 | Replaced "this pull request" with the pull request numbers, named the app's "Edit" button as it appears, limited the photos row to what we tested, and marked the `assertTrue(size == 1)` finding fixed. The code structure rows name the back end's `services` folders, which replaced `logic` in PR #250. |
 | 2026-12-02 | 2 | Updated Section 2 for M3 from the Codacy results on main at the final commit `6e5f56f`: still 0 issues. |
+| 2026-12-02 | 2 | Updated Section 2 to the Codacy results on main at `fdef998`, after the OpenRouteService and See recommendations fixes (PR #271): still 0 issues. |
 
 ## 2. Automated Code Review Results
 
@@ -27,7 +28,7 @@ Codacy reports 0 issues on main. ESLint, detekt and Trivy are the only enabled t
 
 ### 2.1 Commit Hash Where Codacy Ran
 
-[6e5f56f2c43a463be3d2ebe5aab78e473f22972c](https://github.com/m1lun/MatchMarket/commit/6e5f56f2c43a463be3d2ebe5aab78e473f22972c), analysed on 2 December 2026.
+[fdef998410daa4f50b3b04798723cb0ffa101b78](https://github.com/m1lun/MatchMarket/commit/fdef998410daa4f50b3b04798723cb0ffa101b78), analysed on 2 December 2026.
 
 ### 2.2 Unfixed Issues per Codacy Category
 
