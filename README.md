@@ -321,7 +321,7 @@ The end-to-end tests create their data through the test-only `/api/e2e` routes, 
 - test posts (owners starting with `e2e-`) are only shown to their own tester;
 - the test seller can only message, propose or decline in its tester's own conversation.
 
-## Continuous integration
+## Continuous integrations
 
 GitHub Actions runs on every push to `main` and on pull requests:
 
