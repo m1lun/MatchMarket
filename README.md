@@ -77,7 +77,7 @@ Set at least:
 - `MONGODB_DB` (optional): the database name; defaults to `matchmarket`.
 - `PORT` (optional): defaults to `3000` if unset.
 - `ENABLE_HTTPS` (optional): `true` serves HTTPS using `backend/certs/server.crt` and `backend/certs/server.key` (see [HTTPS](#https)). Leave unset for local HTTP.
-- `ORS_API_KEY` (optional): an [OpenRouteService](https://openrouteservice.org/dev/) API key, used for travel times on the first page of recommendations. Without it, the feed works but shows "Travel time unavailable".
+- `ORS_API_KEY` (optional): an [OpenRouteService](https://account.heigit.org) API key, used for travel times on the first page of recommendations. Without it, the feed works but shows "Travel time unavailable".
 - `ENABLE_E2E_ROUTES` (optional): `true` turns on the test-only `/api/e2e` routes the end-to-end tests use. It is already on for the VM, and safe there (see [Test routes](#test-routes)).
 
 ### API

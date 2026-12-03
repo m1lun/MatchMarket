@@ -68,6 +68,8 @@
 | 2026-11-28 | 4.6 | Following TA feedback, saving a post with its category, field values and custom fields, and saving a message with the conversation's last message, each run in one MongoDB transaction, so a failure saves nothing; the Create Post and Send Message sequence diagrams show it. |
 | 2026-12-01 | 4.6 | The Rate a Deal sequence diagram shows the deal cards' maps: for each deal whose other user's post has a location, the app draws a Google map with a pin through the Google Maps interfaces in Section 4.3, as the Create Post and Filter Feed diagrams show the Android Geocoder. |
 | 2026-12-02 | 4.7 | NFR 1's measured time now comes from the run at the M3 code freeze: 95% of feed requests return within about 80 ms. |
+| 2026-12-02 | 4.1 | OpenRouteService moved its API to `api.heigit.org`; the OpenRouteService interface now gives the full matrix URL. |
+| 2026-12-02 | 4.7 | NFR 1's measured time now comes from the run at the final M3 commit `fdef998`: 95% of feed requests return within about 95 ms. |
 
 ---
 
@@ -497,7 +499,7 @@ None. Mock-ups are optional, and the use cases above describe each screen's fiel
     - **Interface**: `void getFromLocationName(String locationName, int maxResults, GeocodeListener listener)`, which answers through `listener.onGeocode(List<Address> addresses)`.
 3. **OpenRouteService**
     - **Purpose**: Travel times between the user's post and the first page of recommended posts, from its matrix API, for walking, cycling or driving. The backend needs an `ORS_API_KEY`; without it the feed is returned without travel times.
-    - **Interface**: `POST /v2/matrix/{profile}`, where the profile is `foot-walking`, `cycling-regular` or `driving-car`, with JSON `{ locations, sources, destinations, metrics: ["duration"] }`. Returns `{ durations }`, one row of travel times in seconds from the source to each destination, null where there is no route.
+    - **Interface**: `POST https://api.heigit.org/openrouteservice/v2/matrix/{profile}`, where the profile is `foot-walking`, `cycling-regular` or `driving-car`, with JSON `{ locations, sources, destinations, metrics: ["duration"] }`. Returns `{ durations }`, one row of travel times in seconds from the source to each destination, null where there is no route.
 
 4. **Google Maps**
     - **Purpose**: The post and deal maps, which the Maps SDK for Android downloads and draws in lite mode, as a still image. The app needs a `MAPS_API_KEY` in `local.properties`, a key for the Maps SDK for Android; without it the maps stay blank.
@@ -1157,4 +1159,4 @@ sequenceDiagram
         - Measurement environment: a backend Jest NFR test in `backend/tests/nfr/`, run with `scripts/run-backend-nfr-tests.sh`, that sends 100 `GET /api/feed?postId=<id>` requests through Supertest. It measures the backend's response time only, without the phone's network.
 2. **Graceful degradation without the routing service**
     - **Implementation**: The feed requests travel times only for the first page of recommendations, in one OpenRouteService matrix request with a timeout of 2 seconds (`ROUTING_TIMEOUT_MS` in `components/matching/services/travelTime.ts`). If the service fails, times out or is rate-limited, the feed returns the ranked recommendations with `travelTimesAvailable: false`, and the app shows "Travel time unavailable". The timeout lets the feed meet the 3-second response target in Section 3.7.
-    - **Implementation status**: Matching on main filters candidates and ranks them before pagination. `backend/tests/nfr/routingFallback.test.ts` checks NFR 2 with the same 1,000 candidate posts as NFR 1: with a routing service that never answers, the feed returns the same ranked recommendations as with a working one in about 2 seconds, and with one that is rate-limited, fails or is unreachable, in under 100 ms, all under the 3-second limit. `backend/tests/nfr/feedLatency.test.ts` checks NFR 1: with 1,000 candidate posts, 95% of 100 feed requests return within about 80 ms, well under the 1-second target.
+    - **Implementation status**: Matching on main filters candidates and ranks them before pagination. `backend/tests/nfr/routingFallback.test.ts` checks NFR 2 with the same 1,000 candidate posts as NFR 1: with a routing service that never answers, the feed returns the same ranked recommendations as with a working one in about 2 seconds, and with one that is rate-limited, fails or is unreachable, in under 100 ms, all under the 3-second limit. `backend/tests/nfr/feedLatency.test.ts` checks NFR 1: with 1,000 candidate posts, 95% of 100 feed requests return within about 95 ms, well under the 1-second target.
