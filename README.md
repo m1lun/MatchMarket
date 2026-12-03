@@ -19,10 +19,6 @@ Install the following before the frontend or backend setup steps:
 - [Java 17](https://adoptium.net/temurin/releases/?version=17)
 - [Android SDK](https://developer.android.com/studio#command-tools) Platform 35 (Android 15) to build, and an API 36 system image for the emulator
 
-### Pinned toolchain
-
-The versions in `frontend/gradle/libs.versions.toml` are frozen for the term so the app builds on a stock TA machine: Android Gradle Plugin 8.13 (any Android Studio from Ladybug onward), Kotlin 2.1, and `compileSdk`/`targetSdk` 35. Newer AndroidX releases need `compileSdk` 36 and AGP 9 needs a very recent Android Studio, so check a clean build on an older Android Studio before bumping any of them.
-
 ### Setup
 
 1. **Open project**: Open the `frontend/` directory in Android Studio

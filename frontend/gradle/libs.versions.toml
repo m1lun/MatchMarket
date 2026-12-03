@@ -1,11 +1,9 @@
 #
-# Frozen toolchain for the term. Do not bump these without reading README.md
-# ("Pinned toolchain"): every version here must work on a stock TA/grader
-# machine, not just on the newest Android Studio.
+# Frozen toolchain for the term: every version here must work on a stock
+# TA/grader machine, not just on the newest Android Studio.
 #
 # Deliberately one line behind the bleeding edge:
-#   - AGP 8.13.x is the last 8.x release, supported by every Android Studio
-#     from Ladybug onward. AGP 9.x requires a very recent Android Studio.
+#   - AGP 9.x requires a very recent Android Studio.
 #   - compileSdk/targetSdk 35 (Android 15) is the most widely pre-installed
 #     platform. Every AndroidX version below is chosen to compile against 35;
 #     newer ones force compileSdk 36+.
