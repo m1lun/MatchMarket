@@ -47,9 +47,14 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
     var addressSuggestions by mutableStateOf<List<AddressSuggestion>>(emptyList())
         private set
 
+    private var queryChosen = false
+
     // The feed starts filtered to near the user's home address, when they have set one.
     init {
-        viewModelScope.launch { feed.show(FeedQuery(filter = homeFilter())) }
+        viewModelScope.launch {
+            val filter = homeFilter()
+            if (!queryChosen) feed.show(FeedQuery(filter = filter))
+        }
     }
 
     fun loadMore() {
@@ -113,6 +118,7 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun show(newQuery: FeedQuery) {
+        queryChosen = true
         viewModelScope.launch { feed.show(newQuery) }
     }
 
