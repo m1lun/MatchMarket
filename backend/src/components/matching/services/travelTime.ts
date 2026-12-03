@@ -10,7 +10,7 @@ export const DEFAULT_TRAVEL_MODE: TravelMode = 'walk';
 // 3 seconds when the routing service is slow (NFR 2).
 export const ROUTING_TIMEOUT_MS = 2000;
 
-export const ORS_MATRIX_URL = 'https://api.openrouteservice.org/v2/matrix';
+export const ORS_MATRIX_URL = 'https://api.heigit.org/openrouteservice/v2/matrix';
 
 // OpenRouteService's profile for each travel mode.
 export function orsProfile(mode: TravelMode): string {
