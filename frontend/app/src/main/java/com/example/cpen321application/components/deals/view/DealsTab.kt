@@ -42,7 +42,6 @@ import org.json.JSONObject
 
 private const val LOAD_AHEAD = 5
 private const val SCRIM_ALPHA = 0.4f
-private val PHOTO_SIZE = 56.dp
 private val SPINNER_SIZE = 64.dp
 
 object DealsTags {

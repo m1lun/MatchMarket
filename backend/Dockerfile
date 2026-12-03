@@ -10,7 +10,6 @@ COPY . .
 
 # sets process.env.PORT
 ENV PORT=3000 
-ENV NODE_ENV=development
 
 # documents that the container listens on port 3000
 EXPOSE 3000
